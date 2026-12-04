@@ -95,7 +95,7 @@ Refused (`build-failed`, `plan-open`, `not-open`) unless the latest build passed
 
 ### Release after apply
 
-`plans/hooks.ts` (foundation change) runs registered hooks after the apply job ends with the plan in state `applied`. `revisions/jobs.ts` registers `tagReleaseAfterApply`: for a plan with origin `revision` it calls `requestCreateRelease({ spaceId, name: revisions.release.name, note, commit: plan.resultCommit, planId }, applier)` (a release of a given commit never syncs first), and stores the release ID, name and job run on the revision, state `applied`. A refused release (for example a name taken since) is stored as `releaseError` and audited; the apply stays done. Idempotent on retries.
+`plans/hooks.ts` (foundation change) runs registered hooks after the apply job ends with the plan in state `applied`. `revisions/jobs.ts` registers `tagReleaseAfterApply`: for a plan with origin `revision` it calls `requestCreateRelease({ spaceId, name: revisions.release.name, note, commit: plan.resultCommit, planId }, applier)` (a release of a given commit never syncs first), and stores the release ID, name and job run on the revision, state `applied`. A refused release (for example a name taken since) is stored as `releaseError` and audited; the apply stays done. No release is requested when the apply recorded no commit (`plan.resultCommit` is null) or skipped an item that had a change: the revision then shows `releaseError` ("No release was tagged: ...") and the audit log has a `revision.release` error event. Idempotent on retries.
 
 ### Export
 
@@ -115,4 +115,4 @@ The package at the branch head, zipped under one top folder (`zipPackage`, deter
 
 ## Tests
 
-Unit: `names.test.ts`, `changelog.test.ts`, `plan-input.test.ts`, `states.test.ts`, `to-address.test.ts`, `views.test.ts`, `branch-git.test.ts` (the HistoryRepo branch methods on a real local repository), Integration: `revisions.int.test.ts` and `findings.int.test.ts` (sending findings: refusals, duplicates, saves taking findings off the list, reopened and rejected findings, overlapping requests, the page loaders) against `TEST_DATABASE_URL` with a local history repository under a temporary `DAM_DATA_DIR` (jobs run directly; `enqueue` is mocked).
+Unit: `names.test.ts`, `changelog.test.ts`, `plan-input.test.ts`, `states.test.ts`, `to-address.test.ts`, `views.test.ts`, `branch-git.test.ts` (the HistoryRepo branch methods on a real local repository), Integration: `revisions.int.test.ts`, `release.int.test.ts` (the release after an apply) and `findings.int.test.ts` (sending findings: refusals, duplicates, saves taking findings off the list, reopened and rejected findings, overlapping requests, the page loaders) against `TEST_DATABASE_URL` with a local history repository under a temporary `DAM_DATA_DIR` (jobs run directly; `enqueue` is mocked).
