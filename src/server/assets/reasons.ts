@@ -23,7 +23,9 @@ const httpLink = z
   .string()
   .trim()
   .max(2000)
+  // URL parsing drops tabs and line breaks, so a link could smuggle a line such as "Added-By: x" into the git note.
   .refine((s) => {
+    if (/[\r\n\t]/.test(s)) return false;
     try {
       const u = new URL(s);
       return u.protocol === "https:" || u.protocol === "http:";
