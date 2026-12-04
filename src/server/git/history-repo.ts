@@ -573,6 +573,8 @@ export class HistoryRepo {
   async writeAndCommit(changes: FileChange[], opts: CommitOptions): Promise<string | null> {
     assertWorker("commit to a history repository");
     return withLock(this.dir, async () => {
+      // A commit that failed earlier (a hook, a signing error) leaves its files staged; start from the committed tree.
+      await this.git.raw(["reset", "-q"]);
       const added: string[] = [];
       const removed: string[] = [];
       for (const c of changes) {
@@ -589,10 +591,10 @@ export class HistoryRepo {
       }
       // One git invocation per kind of change (a per-file `git add` made baselines slow).
       for (let i = 0; i < removed.length; i += 500) {
-        await this.git.raw(["rm", "--cached", "--ignore-unmatch", "-q", "--", ...removed.slice(i, i + 500)]);
+        await this.git.raw(["--literal-pathspecs", "rm", "--cached", "--ignore-unmatch", "-q", "--", ...removed.slice(i, i + 500)]);
       }
       for (let i = 0; i < added.length; i += 500) {
-        await this.git.raw(["add", "--", ...added.slice(i, i + 500)]);
+        await this.git.raw(["--literal-pathspecs", "add", "--", ...added.slice(i, i + 500)]);
       }
       if (!opts.allowEmpty) {
         const anyStaged = (await this.git.raw(["diff", "--cached", "--name-only"])).trim();

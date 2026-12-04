@@ -1,5 +1,5 @@
 import { mkdtempSync } from "node:fs";
-import { writeFile } from "node:fs/promises";
+import { chmod, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { simpleGit } from "simple-git";
@@ -148,4 +148,33 @@ describe("HistoryRepo.open", () => {
     expect(await remoteHead(third, "refs/heads/side")).toBe(c2);
   }, GIT_TIMEOUT_MS);
 
+  it("does not fold the staged files of a failed commit into the next commit", async () => {
+    const repo = await HistoryRepo.open(localConfig("r5", "failed-commit"));
+    await repo.writeAndCommit([{ path: "base.txt", content: "base\n" }], commitOpts("base"));
+    // A pre-commit hook that refuses (the app runs the user's own hooks). hooksPath keeps a global setting out of the test.
+    const hooks = path.join(repo.dir, ".git", "hooks");
+    await mkdir(hooks, { recursive: true });
+    await simpleGit({ baseDir: repo.dir, unsafe: { allowUnsafeHooksPath: true } }).raw(["config", "core.hooksPath", hooks]);
+    await writeFile(path.join(hooks, "pre-commit"), "#!/bin/sh\necho 'hook refused' >&2\nexit 1\n");
+    await chmod(path.join(hooks, "pre-commit"), 0o755);
+
+    await expect(repo.writeAndCommit([{ path: "one/a.txt", content: "a\n" }], commitOpts("first"))).rejects.toThrow();
+    await rm(path.join(hooks, "pre-commit"));
+
+    const second = await repo.writeAndCommit([{ path: "two/b.txt", content: "b\n" }], commitOpts("second"));
+    expect((await simpleGit(repo.dir).raw(["show", "--name-only", "--format=", second!])).trim()).toBe("two/b.txt");
+  }, GIT_TIMEOUT_MS);
+
+  it("reads file names with glob characters literally", async () => {
+    const repo = await HistoryRepo.open(localConfig("r7", "glob-names"));
+    await repo.writeAndCommit(
+      [
+        { path: "refs/a1.md", content: "1\n" },
+        { path: "refs/a[1].md", content: "2\n" },
+      ],
+      commitOpts("both"),
+    );
+    await repo.writeAndCommit([{ path: "refs/a[1].md", content: null }], commitOpts("delete one"));
+    expect((await simpleGit(repo.dir).raw(["ls-tree", "-r", "--name-only", "HEAD"])).trim()).toBe("refs/a1.md");
+  }, GIT_TIMEOUT_MS);
 });
