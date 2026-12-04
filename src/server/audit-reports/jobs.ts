@@ -34,7 +34,7 @@ export const finalizeAuditJob = defineJob({
   handler: finalizeAuditHandler,
 });
 
-export const jobs: JobDefinition[] = [draftNarrativeJob, finalizeAuditJob] as unknown as JobDefinition[];
+export const jobs: JobDefinition[] = [draftNarrativeJob, finalizeAuditJob];
 
 /**
  * Enqueue narrative drafts. The caller (a Server Action) has checked
