@@ -251,6 +251,19 @@ describe("plans", () => {
     expect((await auditActions()).slice(-6)).toEqual(["draft.create", "draft.save", "plan.create", "plan.approval.request", "plan.reject", "plan.discard"]);
   });
 
+  it("puts the plan back in its state when the apply job can't be queued", async () => {
+    await setSettings({ approvalRequired: false });
+    const d = await createDraftFromAsset({ spaceId, assetId: OVERVIEW }, author, { reader: fakeReader(fake, policy).reader });
+    await updateDraft({ spaceId, draftId: d.draftId, files: [{ path: "overview.md", content: "rewritten" }] }, author);
+    const { planId: id, checkRunId } = await createPlanFromDrafts({ spaceId, draftIds: [d.draftId] }, author);
+    await checkPlan(id, checkRunId);
+    vi.mocked(enqueue).mockRejectedValueOnce(new Error("pg-boss is not reachable"));
+    await expect(startApply({ spaceId, planId: id, reason: "x" }, publisher)).rejects.toThrow("pg-boss is not reachable");
+    expect((await db().select().from(plans).where(eq(plans.id, id)))[0]).toMatchObject({ state: "ready", applyStartedBy: null, applyStartedAt: null, applyRunId: null });
+    expect((await loadPlanReview(spaceId, id, publisher))!.actions.primary).toMatchObject({ action: "apply", enabled: true });
+    await discardPlan({ spaceId, planId: id }, author);
+  });
+
   it("createPlan (the contract other modules call) refuses deletes unless the space allows them", async () => {
     await expect(createPlan({ spaceId, title: "Delete", origin: { kind: "package", importId: "i", fileName: "p.zip" }, items: [], deletes: [{ assetId: AGENTS_MD }] }, author)).rejects.toThrow(/Deletes are off/);
     await setSettings({ deletesEnabled: true });
