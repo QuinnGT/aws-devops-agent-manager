@@ -2,7 +2,7 @@
 
 import { type FormEvent, useActionState, useEffect, useRef, useTransition } from "react";
 import { toast } from "sonner";
-import { type FormState, initialFormState } from "./form-state";
+import { type FormState, initialFormState } from "@/lib/spaces/form-state";
 
 /** Toast the confirmation once per successful save (MASTER: toasts confirm, they never carry errors). */
 export function useSavedToast(state: FormState): void {

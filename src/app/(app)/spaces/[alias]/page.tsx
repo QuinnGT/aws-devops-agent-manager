@@ -21,7 +21,7 @@ import { connectionStatusSpec } from "@/components/common/status-words";
 import { Time } from "@/components/common/time";
 import { dayKey, daysAgo } from "@/components/common/time-format";
 import { getViewerZone } from "@/components/common/viewer-zone";
-import type { FormState } from "@/components/spaces/form-state";
+import type { FormState } from "@/lib/spaces/form-state";
 import { StartJobButton } from "@/components/spaces/start-job-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CHANGE_SOURCES } from "@/lib/assets/types";
