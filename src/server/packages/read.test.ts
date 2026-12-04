@@ -163,4 +163,10 @@ describe("paths", () => {
     expect(globToRegExp("reference/**").test("reference/a/b.md")).toBe(true);
     expect(globToRegExp("*.md").test("a/b.md")).toBe(false);
   });
+
+  it("matches globs without regard to case only when asked, and caches each kind apart", () => {
+    expect(globToRegExp("*.md", true).test("A.MD")).toBe(true);
+    expect(globToRegExp("*.md").test("A.MD")).toBe(false);
+    expect(globToRegExp("*.md", true).test("a.md")).toBe(true);
+  });
 });

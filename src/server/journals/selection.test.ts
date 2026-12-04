@@ -65,6 +65,12 @@ describe("import file classification", () => {
     expect(globToRegExp("a.b").test("axb")).toBe(false);
   });
 
+  it("matches file names and record types without regard to case", () => {
+    expect(classifyZipFile("Journals/INCIDENT-7_FULL_JOURNAL.MD", pol)).toBe("journal");
+    expect(classifyZipFile("Journals/INCIDENT-7_Scorecard.md", pol)).toBe("ground-truth");
+    expect(globToRegExp("*_md").test("Tool_MD")).toBe(true);
+  });
+
   it("recognizes this app's export zips", () => {
     expect(isExportZip(["manifest.csv", "raw/INCIDENT-1.json", "markdown/INCIDENT-1-journal.md"])).toBe(true);
     expect(isExportZip(["INCIDENT-1/INCIDENT-1_full_journal.md"])).toBe(false);
