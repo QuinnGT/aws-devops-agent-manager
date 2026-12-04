@@ -95,8 +95,9 @@ describe("the report view", () => {
 
   it("says why an audit can't be finalized", () => {
     const pending = item(3, { state: "reviewing" });
-    const failed = item(4, { state: "failed" });
-    expect(finalizeProblems({ state: "reviewing" }, [i1, pending, failed], [diagnosis(i1, {}, { state: "proposed" }), diagnosis(item(5, { state: "skipped" }), {}, { state: "proposed" })])).toEqual([
+    const analyzing = item(4, { state: "analyzing" });
+    const failed = item(6, { state: "failed" });
+    expect(finalizeProblems({ state: "reviewing" }, [i1, pending, analyzing, failed], [diagnosis(i1, {}, { state: "proposed" }), diagnosis(item(5, { state: "skipped" }), {}, { state: "proposed" })])).toEqual([
       "2 investigations are not reviewed or skipped yet: INCIDENT-3, INCIDENT-4.",
       "1 finding is still proposed. Accept or reject each one first.",
     ]);
