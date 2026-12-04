@@ -14,11 +14,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import type { MessageResult } from "@/components/common/message-result";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-export type ActionResult = { ok: true; message: string } | { ok: false; message: string };
+/** Still imported under this name by assets/[assetId]/_components/versions-tab.tsx; use MessageResult. */
+export type ActionResult = MessageResult;
 
 /**
  * A button that runs a Server Action which redirects on success ("Edit as
@@ -35,7 +37,7 @@ export function ActionButton({
   className,
   confirm,
 }: {
-  action: () => Promise<ActionResult | void>;
+  action: () => Promise<MessageResult | void>;
   children: ReactNode;
   pendingLabel: string;
   variant?: "default" | "outline";
