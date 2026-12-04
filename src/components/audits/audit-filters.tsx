@@ -2,7 +2,8 @@
 
 import { ChevronDown, ListFilter, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useTransition, type ReactNode } from "react";
+import { useDebouncedText } from "@/components/common/use-debounced-text";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -40,19 +41,10 @@ export function AuditFilters({
   const router = useRouter();
   const pathname = usePathname();
   const [, startTransition] = useTransition();
-  const [text, setText] = useState(values.q ?? "");
-  const last = useRef(values.q ?? "");
+  const replace = (next: Record<string, string>) => startTransition(() => router.replace(`${pathname}${filterQuery(next, defaults)}`, { scroll: false }));
+  const search = useDebouncedText(values.q ?? "", (q) => replace({ ...values, q }));
 
-  const go = (patch: Record<string, string>) => startTransition(() => router.replace(`${pathname}${filterQuery({ ...values, q: last.current, ...patch }, defaults)}`, { scroll: false }));
-
-  useEffect(() => {
-    if (text === last.current) return;
-    const t = setTimeout(() => {
-      last.current = text.trim();
-      startTransition(() => router.replace(`${pathname}${filterQuery({ ...values, q: text.trim() }, defaults)}`, { scroll: false }));
-    }, 300);
-    return () => clearTimeout(t);
-  }, [text, pathname, router, values, defaults]);
+  const go = (patch: Record<string, string>) => replace({ ...values, q: search.committed(), ...patch });
 
   return (
     <div role="toolbar" aria-label={label} className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
@@ -82,7 +74,7 @@ export function AuditFilters({
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
-        <InputGroupInput type="search" aria-label={qLabel} placeholder={qLabel} value={text} onChange={(e) => setText(e.target.value)} />
+        <InputGroupInput type="search" aria-label={qLabel} placeholder={qLabel} value={search.text} onChange={(e) => search.setText(e.target.value)} />
       </InputGroup>
     </div>
   );

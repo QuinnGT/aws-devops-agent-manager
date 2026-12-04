@@ -2,7 +2,7 @@
 
 import { Calendar, ChevronDown, ListFilter, Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { FEED_RANGES, type FeedFilterState, type FeedRange } from "./feed-params";
+import { useDebouncedText } from "./use-debounced-text";
 
 interface Option {
   value: string;
@@ -98,8 +99,6 @@ export function FeedFilters({
   const pathname = usePathname();
   const params = useSearchParams();
   const [, startTransition] = useTransition();
-  const [q, setQ] = useState(value.q);
-  const lastPushed = useRef(value.q);
 
   const apply = (patch: Partial<Record<"source" | "type" | "range" | "q", string>>) => {
     const next = new URLSearchParams(params.toString());
@@ -113,19 +112,14 @@ export function FeedFilters({
   };
 
   // Name filter: update the URL 300 ms after the last keystroke.
-  useEffect(() => {
-    if (q === lastPushed.current) return;
-    const t = setTimeout(() => {
-      lastPushed.current = q;
-      const next = new URLSearchParams(window.location.search);
-      for (const k of resetParams) next.delete(k);
-      if (q.trim()) next.set("q", q.trim());
-      else next.delete("q");
-      const qs = next.toString();
-      startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
-    }, 300);
-    return () => clearTimeout(t);
-  }, [q, pathname, router, resetParams]);
+  const name = useDebouncedText(value.q, (q) => {
+    const next = new URLSearchParams(window.location.search);
+    for (const k of resetParams) next.delete(k);
+    if (q) next.set("q", q);
+    else next.delete("q");
+    const qs = next.toString();
+    startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+  });
 
   const rangeLabel = FEED_RANGES.find((r) => r.value === value.range)?.label ?? "All time";
 
@@ -155,7 +149,7 @@ export function FeedFilters({
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
-        <InputGroupInput type="search" aria-label="Filter by asset name" placeholder="Filter by asset name" value={q} onChange={(e) => setQ(e.target.value)} />
+        <InputGroupInput type="search" aria-label="Filter by asset name" placeholder="Filter by asset name" value={name.text} onChange={(e) => name.setText(e.target.value)} />
       </InputGroup>
     </div>
   );
