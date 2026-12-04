@@ -131,7 +131,9 @@ describe("the narrative prompt", () => {
 
 describe("finalize and model text", () => {
   it("refuses while the shared summary is model text drafted before the latest decision, with the audit event", async () => {
-    await db().update(findings).set({ state: "accepted", reviewedBy: reviewer.email, reviewedAt: new Date() }).where(eq(findings.id, proposedFix[auditA]!));
+    // A second later than now, so the decision can't land in the same millisecond as the draft.
+    const decidedAt = new Date(Date.now() + 1000);
+    await db().update(findings).set({ state: "accepted", reviewedBy: reviewer.email, reviewedAt: decidedAt, updatedAt: decidedAt }).where(eq(findings.id, proposedFix[auditA]!));
     const v = (await loadAuditReport(space, auditA))!;
     // The decision came after the draft
     expect(summaryOf(v)).toMatchObject({ needsApproval: true, draftedBeforeDecisions: true });

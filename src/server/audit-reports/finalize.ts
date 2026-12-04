@@ -15,7 +15,7 @@ import { AUDIT_FILES, auditDirFor } from "./layout";
 import { loadReportContext, type ReportContext } from "./loader";
 import { recordFilesFromCommit } from "./record";
 import { buildAuditManifest, buildFindingsJson, toFileJson, type FindingsJsonFinding, type ManifestAnalyzerRun, type ManifestReview } from "./manifest";
-import { getAuditInSpace } from "./queries";
+import { buildTime, getAuditInSpace } from "./queries";
 import { renderReportMarkdown } from "./report-md";
 import { markFinalized } from "./store";
 import { acceptedFindings } from "./view";
@@ -190,10 +190,12 @@ async function finalizeAudit(input: FinalizeAuditInput, ctx: JobContext): Promis
     return { auditId: first.id, commit: first.finalizedCommit, dir, pushed: false, resumed: true };
   }
   await ctx.progress(0.05, "Checking the audit");
-  // markFinalized refuses the audit if an item or finding changes after this point.
-  const checkedAt = new Date();
+  const startedAt = new Date();
   const rc = await loadReportContext(space, first.id, policy);
   if (!rc) throw new AuditReportError("Audit not found.", "not-found");
+  // markFinalized refuses the audit if an item or finding changes after this read. Never earlier than the
+  // latest change read, since row timestamps can come from a clock slightly ahead of this one.
+  const checkedAt = buildTime(startedAt, rc.data.inputsChangedAt);
   if (!rc.view.finalize.allowed) throw new AuditReportError(rc.view.finalize.problems[0]!, "not-ready", rc.view.finalize.problems);
 
   // A commit from an earlier attempt that failed before the audit row was updated is reused only while
