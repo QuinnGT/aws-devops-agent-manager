@@ -63,7 +63,7 @@ The two options show the same revision at different moments: option 1 after save
 - **Changelog tab:** the generated `reference/CHANGELOG.md` rendered through `SafeMarkdown`.
 - **Saves tab:** option 2's change list.
 - 1024 to 1279 px: tree and editor side by side, the rail below them, two cards across. Below 900 px: the tree becomes a file `Select` above the editor, and the rail stacks.
-- Leaving with unsaved edits triggers the browser's `beforeunload` prompt.
+- Reloading or closing the tab with unsaved edits triggers the browser's `beforeunload` prompt, and a click on a link to another page of the app asks "You have unsaved changes in this revision. Leave the page and lose them?" in the browser's confirm box (`useLeaveGuard`).
 
 ## Option 2: change list with an edit sheet
 

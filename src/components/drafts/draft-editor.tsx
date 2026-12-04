@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { STATUS, validationStatus } from "@/components/common/status-words";
 import { formatTime, type ViewerZone } from "@/components/common/time-format";
+import { useLeaveGuard } from "@/components/common/use-leave-guard";
 import { ValidationList } from "@/components/common/validation-list";
 import type { ActionResult } from "@/components/plans/action-state";
 import { useReturnFocus } from "@/components/plans/return-focus";
@@ -139,14 +140,7 @@ export function DraftEditor(p: DraftEditorProps) {
   const dirty = !p.readOnly && isDirty(baseline, current);
   const exists = draftId !== null;
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useLeaveGuard(dirty, "You have unsaved changes in this draft. Leave the page and lose them?");
 
   const editable = !p.readOnly && !p.lockedReason && p.planTitle === null && !p.asset.deleted;
   const liveIssues = useMemo(() => checkMetadata({ error: p.type.metadataSchema, warning: p.type.warningSchema }, metadata), [p.type.metadataSchema, p.type.warningSchema, metadata]);
