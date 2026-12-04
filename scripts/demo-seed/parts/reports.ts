@@ -10,7 +10,7 @@ import type { ReviewRunInput, ReviewRunResult } from "@/server/audits/contract";
 import { reviewFinding } from "@/server/audits/finding-review";
 import { runAuditJob, runReviewItemJob } from "@/server/audits/run";
 import { createAudit, startAudit } from "@/server/audits/service";
-import { benchmarkFixture, benchmarkReviews, reachableCatalog } from "@/server/audits/testing";
+import { benchmarkFixture, benchmarkReviews, reachableCatalog } from "@/server/audits/test-support";
 import { db } from "@/server/db/client";
 import { audits, findings, jobRuns } from "@/server/db/schema";
 import { testJobContext } from "@/server/jobs/registry";

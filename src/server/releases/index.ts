@@ -81,4 +81,4 @@ export {
   type RollbackGroupKey,
   type RollbackGroups,
   type RollbackViewRow,
-} from "./views";
+} from "./view";

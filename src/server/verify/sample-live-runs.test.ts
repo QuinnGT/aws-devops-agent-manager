@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { deployedVsRead } from "@/server/analyzers/deployed-vs-read";
 import { memoryReads } from "@/server/analyzers/memory-reads";
 import { normalizeBundle } from "@/server/analyzers/normalize";
-import { markdownBundle } from "@/server/analyzers/testing";
+import { markdownBundle } from "@/server/analyzers/test-support";
 import { parseJournalMarkdown } from "@/server/journals/markdown-import";
 import { packageToDesiredAssets } from "@/server/packages/desired";
 import { readPackageFolder } from "@/server/packages/read";

@@ -42,7 +42,7 @@ Items are ordered so referenced types come first (stores and skills before memor
 - `loadReleaseDetail(space, releaseId)`: manifest table with drift per asset against the current index, drift counts, tag presence.
 - `loadReleaseCompare(space, fromId, toId)`: diff of two manifests.
 - `loadRollbackPreview(space, target, actor, deps?)`: what the plan will contain (rows, counts, problems, validation), without file contents.
-- `loadReleasePage(space, name)`: the detail by name, plus `table` (manifest assets and assets added since, each with its change word, versions, status, metadata key changes and the newest change since) and `counts` (`views.ts`, `buildReleaseTable`).
+- `loadReleasePage(space, name)`: the detail by name, plus `table` (manifest assets and assets added since, each with its change word, versions, status, metadata key changes and the newest change since) and `counts` (`view.ts`, `buildReleaseTable`).
 - `loadRollbackPage(space, name, actor)`: the preview of a release grouped as on the page (`groupRollbackRows`: restore content, restore status, restore metadata, recreate, set Inactive, remove metadata keys, delete, left out, and the rows that already match).
 - `loadLatestRelease(space)`: the newest release with `changesSince`, for the Releases card on Home.
 - "Changes since" a release counts recorded asset changes whose service time is after the newest `serviceUpdatedAt` in its manifest (`releaseAnchor`).

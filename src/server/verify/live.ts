@@ -1,7 +1,7 @@
 import type { Policy } from "@/server/policy";
 import type { IndexRowLike, ManifestDiff, ManifestDiffEntry } from "@/server/releases/diff";
 import type { ManifestAsset } from "@/server/releases/manifest";
-import { buildReleaseTable, metadataKeyChanges, type ChangeRowLike } from "@/server/releases/views";
+import { buildReleaseTable, metadataKeyChanges, type ChangeRowLike } from "@/server/releases/view";
 import { LIVE_OUTCOMES, type LiveChange, type LiveOutcome, type LiveRow } from "./types";
 
 /**

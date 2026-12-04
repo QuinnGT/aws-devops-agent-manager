@@ -1,4 +1,4 @@
-import type { LastChange, MetadataKeyChange } from "@/server/releases/views";
+import type { LastChange, MetadataKeyChange } from "@/server/releases/view";
 
 /**
  * Result shapes of the two release checks. Stored in verification_runs.result as JSON and read by the

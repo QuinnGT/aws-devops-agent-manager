@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getAppPolicy } from "@/server/policy";
 import { type FakeSpace, fixtureSpace } from "@/server/sync/testing/fake-space";
 import { runPlanCheck, type CheckDeps } from "./check";
-import { desiredOf, fakeReader, itemRow, liveIndexOf, MemoryPlanStore, planRow } from "./testing";
+import { desiredOf, fakeReader, itemRow, liveIndexOf, MemoryPlanStore, planRow } from "./test-support";
 import type { ItemConflict, PlanItemRow, PlanSummary } from "./types";
 
 const policy = getAppPolicy().policy;

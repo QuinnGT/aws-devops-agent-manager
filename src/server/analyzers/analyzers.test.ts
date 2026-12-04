@@ -15,7 +15,7 @@ import { checkAgentOutput, checkOutputText } from "./output-rules";
 import { pyRegex, pyRound } from "./py";
 import { ANALYZER_IDS, JOURNAL_ONLY_ANALYZERS, bundleDigest, canonicalJson, runAnalyzers } from "./registry";
 import { runMetrics } from "./run-metrics";
-import { apiFixtureBundle, markdownBundle } from "./testing";
+import { apiFixtureBundle, markdownBundle } from "./test-support";
 
 const policy = () => getAppPolicy().policy;
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");

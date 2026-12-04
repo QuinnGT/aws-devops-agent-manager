@@ -8,7 +8,7 @@ import { openSpaceHistoryRepo } from "@/server/assets/repo";
 import { db } from "@/server/db/client";
 import { drafts as draftsTable, journalExecutions, journalRecords, journalTasks } from "@/server/db/schema";
 import { createDraftFromAsset, createPlanFromDrafts, updateDraft } from "@/server/drafts/service";
-import { fakeReader, installWrites } from "@/server/plans/testing";
+import { fakeReader, installWrites } from "@/server/plans/test-support";
 import { startApply } from "@/server/plans/service";
 import type { Policy } from "@/server/policy";
 import { requestCreateRelease } from "@/server/releases/jobs";

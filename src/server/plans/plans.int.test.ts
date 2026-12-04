@@ -25,7 +25,7 @@ import { createPlan } from "./index";
 import { loadPlanList, loadPlanReview } from "./loaders";
 import { applyDepsFor, checkDepsFor } from "./runtime";
 import { approvePlan, discardPlan, rejectPlan, requestApproval, startApply } from "./service";
-import { fakeReader, installWrites } from "./testing";
+import { fakeReader, installWrites } from "./test-support";
 import type { PlanActor } from "./types";
 
 // Jobs run directly in this test; nothing is sent to pg-boss.

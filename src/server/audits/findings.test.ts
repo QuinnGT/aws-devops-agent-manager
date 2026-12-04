@@ -3,7 +3,7 @@ import { getAppPolicy } from "@/server/policy";
 import { BENCHMARK_AUDIT_DIR, benchmarkExpected } from "../../../test/helpers/fixtures";
 import type { Citation, CitationCheck } from "./contract";
 import { citationBelongs, clipTitle, extractFindings, fillTitle, fullFindingTitle, parseFieldPath, TITLE_MAX_CHARS } from "./findings";
-import { benchmarkFixture, benchmarkReviews } from "./testing";
+import { benchmarkFixture, benchmarkReviews } from "./test-support";
 
 const benchmark = getAppPolicy().policy.audits.profiles.benchmark!;
 const beforeAfter = getAppPolicy().policy.audits.profiles["before-after"]!;

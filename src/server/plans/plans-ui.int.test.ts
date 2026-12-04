@@ -21,7 +21,7 @@ import { countPlans, loadPlanList, loadPlanReview, WHAT_APPLY_DOES } from "./loa
 import { checkDepsFor } from "./runtime";
 import { createRetryPlan } from "./service";
 import { settleIfApplyGaveUp } from "./stuck";
-import { fakeReader, installWrites } from "./testing";
+import { fakeReader, installWrites } from "./test-support";
 import type { PlanActor } from "./types";
 
 // Jobs run directly in this test; nothing is sent to pg-boss.

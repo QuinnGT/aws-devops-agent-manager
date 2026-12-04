@@ -25,7 +25,7 @@ import { listLinkableFindings } from "./linkable";
 import { loadAuditDetail, loadAuditItem, loadAuditList, loadFindingsQueue } from "./loaders";
 import { runAuditJob, runReviewItemJob, type RunDeps } from "./run";
 import { addAuditItems, cancelAudit, createAudit, deleteAudit, removeAuditItems, rerunItem, startAudit } from "./service";
-import { benchmarkFixture, benchmarkReviews } from "./testing";
+import { benchmarkFixture, benchmarkReviews } from "./test-support";
 
 // Jobs run directly in these tests. enqueue records a job_runs row and the job; nothing goes to pg-boss.
 const h = vi.hoisted(() => ({ queued: [] as { queue: string; input: Record<string, string>; runId: string; done: boolean }[], cancelled: [] as string[][] }));

@@ -26,7 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import type { FileDiff } from "@/server/assets/diff";
-import type { PackageFolder, PageFileMark, SaveFinding } from "@/server/revisions/views";
+import type { PackageFolder, PageFileMark, SaveFinding } from "@/server/revisions/view";
 import type { ValidationResult } from "@/server/validation/types";
 import { AbandonButton, type AbandonRevisionAction } from "./abandon-button";
 import { applyQuickFix, deleteOpenFile, editedFiles, isEdited, markSaved, newFileProblem, renameOpenFile, restoreOpenFile, splitIncident, type OpenFile } from "./editor-state";
