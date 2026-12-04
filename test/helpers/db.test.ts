@@ -7,6 +7,10 @@ const execute = vi.hoisted(() => vi.fn(async () => ({ rows: [] })));
 vi.mock("@/server/db/client", () => ({ db: () => ({ execute }) }));
 
 const url = (name: string) => `postgres://dam:secret@127.0.0.1:55432/${name}`;
+function envFor(name: string): NodeJS.ProcessEnv {
+  const vars: Record<string, string> = { DATABASE_URL: url(name) };
+  return vars as NodeJS.ProcessEnv;
+}
 
 afterEach(() => {
   execute.mockClear();
@@ -46,13 +50,13 @@ describe("assertDisposableDatabase", () => {
 
 describe("truncateAll", () => {
   it("refuses the main dev database before it sends any query", async () => {
-    resetEnvForTests({ DATABASE_URL: url("dam") });
+    resetEnvForTests(envFor("dam"));
     await expect(truncateAll()).rejects.toThrow(/Refusing to empty database "dam"/);
     expect(execute).not.toHaveBeenCalled();
   });
 
   it("empties a dam_ database", async () => {
-    resetEnvForTests({ DATABASE_URL: url("dam_test") });
+    resetEnvForTests(envFor("dam_test"));
     await truncateAll();
     expect(execute).toHaveBeenCalledTimes(1);
   });
