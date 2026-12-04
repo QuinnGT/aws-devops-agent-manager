@@ -27,7 +27,7 @@ Import from `@/server/plans`: the contract, `createPlan` and the plan-applied ho
 4. **Apply** (`plans.apply`, write role, started by the user who clicked Apply). Inside the space's sync lock, deletes first commit the asset's current version to git. Then each item runs in `applyOrder` (referenced types first, deletes last): resolve name references to IDs, re-read live, skip the item if live moved after the check, write, read the asset back and compare the content and metadata hashes. A hash mismatch fails the item and leaves the write in the space. Afterwards every item that started writing is recorded in git through the sync module, attributed to the app and the user who applied it, with the plan title, approver and change reason. The plan ends `applied`, or `failed` when an item failed. Drafts of written items become applied and the rest open again.
 5. **After apply.** Hooks registered with `onPlanApplied` run in the worker. Revisions use one to tag a release. A failing hook is logged and never fails the job.
 
-A plan whose apply job gave up (pg-boss used its retries, or the job was cancelled) would stay `applying`. `stuck.ts` moves it to `failed` when the plan page or list loads, so "Create a plan for the failed items" and "Discard plan" work. The retry plan has origin `retry` and holds the failed items.
+A plan whose apply job gave up (pg-boss used its retries, or the job was cancelled) would stay `applying`. `stuck.ts` moves it to `failed` when the plan page or list loads, so "Create a plan for the failed items" and "Discard plan" work. The retry plan has origin `retry` and holds the failed items. If the apply job can't be queued at all, `startApply` puts the plan back in the state it had before Apply.
 
 ## Jobs
 
