@@ -21,7 +21,6 @@ export const historyLayoutSection = defineSection(
     releaseManifest: z.string().default("releases/{spaceAlias}/{release}.json"),
     auditDir: z.string().default("audits/{spaceAlias}/{auditId}"),
     packageDir: z.string().default("packages/{spaceAlias}/{package}"),
-    policyDir: z.string().default("policy"),
     /** Git notes ref for change reasons added after the fact */
     notesRef: z.string().default("refs/notes/devops-agent"),
     /** Tag name template for releases */

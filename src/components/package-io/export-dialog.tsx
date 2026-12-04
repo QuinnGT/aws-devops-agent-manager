@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Callout } from "@/components/common/callout";
 import { DisabledReason } from "@/components/common/disabled-reason";
+import { saveBlob } from "@/components/common/save-blob";
 import { formatRelative } from "@/components/common/time-format";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -123,14 +124,7 @@ function ExportForm({ alias, options, initialRef, showCodes = false, onDone }: O
       }
       const blob = await res.blob();
       const fileName = attachmentName(res.headers.get("content-disposition")) ?? "package.zip";
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      saveBlob(blob, fileName);
       toast.success(`Downloading ${fileName}`);
       onDone();
     } catch {

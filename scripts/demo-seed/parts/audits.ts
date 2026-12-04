@@ -3,7 +3,7 @@ import type { ReviewRunInput, ReviewRunResult, RunReview } from "@/server/audits
 import { reviewFinding } from "@/server/audits/finding-review";
 import { runAuditJob, runReviewItemJob, type EnqueueReview } from "@/server/audits/run";
 import { createAudit, startAudit } from "@/server/audits/service";
-import { benchmarkFixture, benchmarkReviews, reachableCatalog } from "@/server/audits/testing";
+import { benchmarkFixture, benchmarkReviews, reachableCatalog } from "@/server/audits/test-support";
 import { db } from "@/server/db/client";
 import { auditItems, audits, findings, jobRuns, journalTasks } from "@/server/db/schema";
 import { testJobContext } from "@/server/jobs/registry";

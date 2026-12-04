@@ -5,9 +5,9 @@ import { Callout } from "@/components/common/callout";
 import { Checkbox } from "@/components/common/checkbox";
 import { ModelPicker } from "@/components/common/model-picker";
 import { Input } from "@/components/ui/input";
+import type { FormState } from "@/lib/spaces/form-state";
 import type { SpaceSettings } from "@/server/spaces/settings-schema";
 import { CheckField, Field, FieldError, selectClass } from "./field";
-import type { FormState } from "./form-state";
 import { IncidentRuleEditor } from "./incident-rule-editor";
 import { SaveBar, SettingsCard } from "./settings-card";
 import { useActionForm } from "./use-action-form";
@@ -392,40 +392,6 @@ export function InferenceSection({
         </div>
         <ModelPermissions />
         <SaveBar state={f.state} pending={f.pending} label="Save model review" />
-      </form>
-    </SettingsCard>
-  );
-}
-
-/** Replay switch and limits. */
-export function ReplaysSection({ action, settings, aside }: { action: Action; settings: SpaceSettings["replays"]; aside?: ReactNode }) {
-  const f = useActionForm(action);
-  return (
-    <SettingsCard id="replays" title="Replays" aside={aside} description="Replays create investigations in the space. Until replay permissions are designed, only Admins can start them.">
-      <form onSubmit={f.onSubmit} noValidate>
-        <div className="space-y-4 p-4">
-          <CheckField
-            id="replays.enabled"
-            label="Allow replays in this space"
-            hint="Set a usage floor when you turn this on."
-            control={<Checkbox id="replays.enabled" name="replays.enabled" defaultChecked={settings.enabled} aria-describedby="replays.enabled-hint" />}
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="replays.concurrency" label="Replays at a time" error={f.error("replays.concurrency")}>
-              <Input id="replays.concurrency" name="replays.concurrency" type="number" inputMode="numeric" min={1} step={1} defaultValue={settings.concurrency.toString()} />
-            </Field>
-            <Field
-              id="replays.usageFloorHours"
-              label="Usage floor in hours"
-              optional
-              hint="Replays stop when the remaining investigation hours fall below this."
-              error={f.error("replays.usageFloorHours")}
-            >
-              <Input id="replays.usageFloorHours" name="replays.usageFloorHours" type="number" inputMode="decimal" min={0} step="any" defaultValue={settings.usageFloorHours?.toString() ?? ""} />
-            </Field>
-          </div>
-        </div>
-        <SaveBar state={f.state} pending={f.pending} label="Save replays" />
       </form>
     </SettingsCard>
   );

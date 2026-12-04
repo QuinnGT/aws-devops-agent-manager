@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import type { FormState } from "@/components/spaces/form-state";
+import type { FormState } from "@/lib/spaces/form-state";
 import { AuthError, requirePermission, requireUser, roleFor } from "@/server/auth/dal";
 import { errorState, formValues, okState } from "@/server/spaces/action-result";
 import { actorOf } from "@/server/spaces/actor";

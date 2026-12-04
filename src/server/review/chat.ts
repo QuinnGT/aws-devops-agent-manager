@@ -13,9 +13,9 @@ import { devOpsAgentClient } from "@/server/aws/clients";
 import { loadPolicyFromDirs, readPolicyFile } from "@/server/policy";
 import { checkCitations } from "./citations";
 import { REVIEW_FILE_NAMES, reviewFiles, type ReviewFiles } from "./files";
-import { parseLooseJson, safeErrorMessage } from "./index";
 import { fillTemplate, incidentIdOf, ReviewSetupError } from "./prompt";
 import { reviewSettings, type ReviewSettings } from "./settings";
+import { parseLooseJson, safeErrorMessage } from "./text";
 import { validateOutput } from "./validate";
 
 /**

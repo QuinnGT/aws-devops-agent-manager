@@ -9,7 +9,7 @@ import { getAppPolicy } from "@/server/policy";
 import { JOURNAL_ONLY_ANALYZERS } from "./registry";
 import { AnalyzerRequestError, runAnalyzersJob, startAnalyzerRun } from "./service";
 import { latestRunsForTask, listInvestigations, loadJournalBundle } from "./store";
-import { apiFixtureBundle, markdownBundle } from "./testing";
+import { apiFixtureBundle, markdownBundle } from "./test-support";
 
 const IMPORTED = `# INCIDENT-9 — Full DevOps Agent Investigation Journal
 

@@ -140,7 +140,7 @@ function takeFirstLine(body: string, source: string | undefined): { groups: Reco
 }
 
 function dropTrailingSeparator(body: string, source: string | undefined): string {
-  const trimmed = body.replace(/\s+$/, "");
+  const trimmed = body.trimEnd();
   if (!source) return trimmed;
   const nl = trimmed.lastIndexOf("\n");
   const last = trimmed.slice(nl + 1);
@@ -151,7 +151,7 @@ function dropTrailingSeparator(body: string, source: string | undefined): string
 }
 
 function cleanText(body: string): string {
-  return body.replace(LEADING_BLANK_LINES, "").replace(/\s+$/, "");
+  return body.replace(LEADING_BLANK_LINES, "").trimEnd();
 }
 
 function isMessageObject(v: unknown): v is { role: string; content: unknown[] } {
@@ -289,7 +289,7 @@ export function parseJournalMarkdown(input: string, policy: Pick<Policy, "journa
         n: toInt(g.n),
         line,
         heading: h[0],
-        block: text.slice(start, end).replace(/\s+$/, ""),
+        block: text.slice(start, end).trimEnd(),
       },
     });
   });

@@ -84,22 +84,3 @@ export function describeStepsPlain(steps: readonly WriteStep[]): string | null {
   });
   return `Apply will ${[...new Set(parts)].join(", ")}.`;
 }
-
-/** Short description of the calls, for the plan page and logs. */
-export function describeSteps(steps: readonly WriteStep[]): string {
-  if (!steps.length) return "No write";
-  return steps
-    .map((s) => {
-      switch (s.op) {
-        case "CreateAsset":
-          return `CreateAsset (${s.content})`;
-        case "UpdateAsset":
-          return s.content ? `UpdateAsset (${s.content}${s.path ? ` ${s.path}` : ""})` : "UpdateAsset (metadata)";
-        case "DeleteAsset":
-          return "DeleteAsset";
-        default:
-          return `${s.op} ${s.path}`;
-      }
-    })
-    .join(", ");
-}

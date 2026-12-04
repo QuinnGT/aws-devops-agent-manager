@@ -1,5 +1,5 @@
 import { getAppPolicy, type Policy } from "@/server/policy";
-import { validateAssetSet } from "@/server/validation/set";
+import { validateAssetSet } from "./validate-set";
 import { hasErrors, type ValidationResult } from "@/server/validation/types";
 import { buildRelease, type BuildResult } from "./build";
 import { packageToDesiredAssets, type MappedPackage } from "./desired";

@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { AssetSnapshot } from "@/lib/assets/types";
 import { getAppPolicy, loadPolicyFromDirs, PolicyError } from "@/server/policy";
-import { kebabName, validateDraftAsset } from "@/server/validation/asset";
+import { kebabName, validateDraftAsset } from "./validate-asset";
 import { resolvedSchema } from "@/server/validation/schemas";
 import { buildRelease } from "./build";
 import { checkPackage, withoutFailingAssets } from "./check";

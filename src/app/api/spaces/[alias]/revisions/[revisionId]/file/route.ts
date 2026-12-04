@@ -1,7 +1,7 @@
 import { decodeParam } from "@/server/assets/guard";
 import { authErrorResponse, requirePermission } from "@/server/auth/dal";
 import { REVISION_PERMISSIONS } from "@/server/revisions";
-import { readRevisionFile } from "@/server/revisions/views";
+import { readRevisionFile } from "@/server/revisions/view";
 import { getSpaceByAlias } from "@/server/spaces/queries";
 
 const notFound = () => Response.json({ error: "Not found" }, { status: 404, headers: { "Cache-Control": "no-store" } });

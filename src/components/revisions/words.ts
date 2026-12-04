@@ -96,11 +96,6 @@ export function matchesName(name: string, q: string): boolean {
 
 const plural = (n: number, one: string, other: string) => `${n} ${n === 1 ? one : other}`;
 
-/** "Passed" or "<N> errors" for a build. */
-export function buildWord(b: { status: "passed" | "failed"; errors: number }): StatusSpec {
-  return b.status === "passed" ? { tone: "success", icon: CircleCheck, label: "Passed" } : { tone: "destructive", icon: CircleX, label: plural(b.errors, "error", "errors") };
-}
-
 /** The branch name preview the New revision dialog shows (history-layout revisionBranch). */
 export function branchPreview(template: string, alias: string, name: string): string {
   return template.replace("{spaceAlias}", alias).replace("{name}", name || "<name>");
@@ -192,11 +187,6 @@ export function usualLayoutText(usual: { source: "import" | "release" | "default
   if (usual.source === "import") return `Usual for this space: its last package import${date ? ` (${date})` : ""} used it.`;
   if (usual.source === "release") return `Usual for this space: ${usual.release ? `release ${usual.release}` : "its last release"} used it.`;
   return "The app's default layout. This space has no package import or revision release yet.";
-}
-
-/** "Based on release v1.2" or "Based on the live space". */
-export function basedOnText(base: { kind: string; label: string }): string {
-  return `Based on ${base.label}`;
 }
 
 /** "Release v1.2" or "Live space, Nov 11" for the list's Based on column (the date is filled in by the caller). */

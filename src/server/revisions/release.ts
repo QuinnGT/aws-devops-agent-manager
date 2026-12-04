@@ -18,6 +18,10 @@ import { getRevision, updateRevision } from "./queries";
  * revision on the commit the apply made (requestCreateRelease with the plan
  * ID; releases of a given commit never sync first), and store it on the
  * revision. Idempotent: a revision that already has a release is left alone.
+ * A plan that recorded no commit or skipped an item (live moved, the asset
+ * was gone) still ends "applied", but a release of it would not hold the
+ * revision's changes: no release is requested and the revision's
+ * releaseError says why.
  */
 
 export type RequestRelease = typeof requestCreateRelease;
@@ -28,6 +32,15 @@ export interface TagReleaseResult {
   releaseName: string;
   runId: string | null;
   error: string | null;
+}
+
+/** Why a release of this applied plan would not hold the revision's changes, or null. */
+async function releaseGap(plan: { id: string; resultCommit: string | null }): Promise<string | null> {
+  if (!plan.resultCommit) return "No release was tagged: the apply recorded no commit in the history repository, so a release would not hold this revision's changes.";
+  // The same rule as the skipped count in plans/apply.ts: an item with nothing to change and no conflict is only "unchanged".
+  const skipped = (await dbPlanStore.getItems(plan.id)).filter((i) => i.progress === "skipped" && !(i.change === "none" && !i.conflict)).length;
+  if (skipped) return `No release was tagged: the apply skipped ${skipped} ${skipped === 1 ? "item" : "items"}, so a release would not hold all of this revision's changes.`;
+  return null;
 }
 
 export async function tagReleaseAfterApply(event: Pick<PlanAppliedEvent, "planId" | "actor">, deps: { requestRelease?: RequestRelease } = {}): Promise<TagReleaseResult | null> {
@@ -43,6 +56,12 @@ export async function tagReleaseAfterApply(event: Pick<PlanAppliedEvent, "planId
   const request = deps.requestRelease ?? requestCreateRelease;
   const audit = (result: "ok" | "error", details: Record<string, unknown>) =>
     recordAuditEvent({ actor, action: "revision.release", spaceId: space.id, targetType: "revision", targetId: row.id, result, details: { name: row.name, planId: plan.id, release: releaseName, commit: plan.resultCommit, ...details } });
+  const gap = await releaseGap(plan);
+  if (gap) {
+    await updateRevision(row.id, { state: "applied", planId: plan.id, releaseName, releaseError: gap });
+    await audit("error", { error: gap });
+    return { revisionId: row.id, releaseId: null, releaseName, runId: null, error: gap };
+  }
   try {
     const { runId, releaseId } = await request(
       { spaceId: space.id, name: releaseName, note: fillTemplate(policy.revisions.release.note, { name: row.name, planId: plan.id }), commit: plan.resultCommit, planId: plan.id },

@@ -85,7 +85,7 @@ export function toLastChange(c: AssetChange | undefined, labels: Policy["attribu
 }
 
 export function policyFor(repo: SpaceRepo): Policy {
-  return getPolicyForRepo(repo.ok ? repo.repo.dir : null, repo.ok ? repo.layout.policyDir : undefined).policy;
+  return getPolicyForRepo(repo.ok ? repo.repo.dir : null).policy;
 }
 
 /** One index row as an AssetListRow (status, version, Managed label and last change). */

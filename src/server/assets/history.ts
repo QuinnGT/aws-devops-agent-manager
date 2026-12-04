@@ -196,18 +196,3 @@ export function mergeAssetHistory(input: {
     return tb - ta || (b.version ?? -1) - (a.version ?? -1);
   });
 }
-
-export function describeHistoryState(s: HistoryState): string {
-  switch (s) {
-    case "recorded":
-      return "Recorded";
-    case "not-synced":
-      return "Not synced yet";
-    case "superseded-in-place":
-      return "Timestamp later overwritten in the space";
-    case "not-held-by-service":
-      return "No longer listed by the space";
-    case "deleted":
-      return "Deleted";
-  }
-}

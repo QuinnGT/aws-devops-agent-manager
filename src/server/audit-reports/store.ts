@@ -1,7 +1,7 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, exists, gt, not } from "drizzle-orm";
 import type { ReportDraft } from "@/server/audits/contract";
 import { db } from "@/server/db/client";
-import { audits } from "@/server/db/schema";
+import { auditItems, audits, findings } from "@/server/db/schema";
 import { AuditReportError } from "./errors";
 import type { AuditRow } from "./queries";
 
@@ -49,12 +49,19 @@ export async function updateReportDraft(
   });
 }
 
-/** Mark the audit finalized with its commit, unless it already is. Returns false when another run finalized it first. */
-export async function markFinalized(auditId: string, commit: string, actor: { email: string }, at: Date): Promise<boolean> {
+/**
+ * Mark the audit finalized with its commit. Only a reviewing audit whose items
+ * and findings are unchanged since `checkedAt` (when the record's files were
+ * read) is marked, so the saved record matches the database. Returns false
+ * otherwise, including when another run finalized it first.
+ */
+export async function markFinalized(auditId: string, commit: string, actor: { email: string }, at: Date, checkedAt: Date): Promise<boolean> {
+  const changed = (table: typeof findings | typeof auditItems) =>
+    exists(db().select({ id: table.id }).from(table).where(and(eq(table.auditId, auditId), gt(table.updatedAt, checkedAt))));
   const updated = await db()
     .update(audits)
     .set({ state: "finalized", finalizedCommit: commit, finalizedBy: actor.email, finalizedAt: at })
-    .where(and(eq(audits.id, auditId), ne(audits.state, "finalized")))
+    .where(and(eq(audits.id, auditId), eq(audits.state, "reviewing"), not(changed(findings)), not(changed(auditItems))))
     .returning({ id: audits.id });
   return updated.length > 0;
 }

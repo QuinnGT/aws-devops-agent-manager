@@ -549,3 +549,19 @@ describe("a revision from a package import", () => {
     expect((await loadImportDetail(space, imported.importId))!.revision).toEqual({ current: null, canStart: true, reason: null });
   });
 });
+
+describe("a failure while creating a revision", () => {
+  it("leaves no branch behind, so the same name can be created again", async () => {
+    const request = { name: "retry-1", base: { kind: "release", releaseId: releaseV1 }, layout: "strict-instructions" } as const;
+    const first = await requestCreateRevision(space, request, alex);
+    const commit = vi.spyOn(HistoryRepo.prototype, "commitToBranch").mockRejectedValueOnce(new Error("disk full"));
+    await expect(createRevisionHandler({ revisionId: first.revisionId }, ctx())).rejects.toThrow("disk full");
+    commit.mockRestore();
+    expect(await row(first.revisionId)).toMatchObject({ state: "failed" });
+    expect(await repo.branchHead(first.branch)).toBeNull();
+
+    const again = await requestCreateRevision(space, request, alex);
+    expect(await createRevisionHandler({ revisionId: again.revisionId }, ctx())).toMatchObject({ build: "passed", resumed: false });
+    expect(await row(again.revisionId)).toMatchObject({ state: "open" });
+  });
+});

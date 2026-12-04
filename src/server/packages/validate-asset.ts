@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
-import { frontmatterKeyFix, frontmatterKeyLine, parseFrontmatter, yamlSentence } from "@/server/packages/frontmatter";
-import { describePathProblem, pathProblem } from "@/server/packages/paths";
-import { decodeText, lineCount } from "@/server/packages/text";
-import { assetKeyOf, type DesiredAsset, type DesiredFile } from "@/server/packages/types";
-import { writeZip } from "@/server/packages/zip";
+import { frontmatterKeyFix, frontmatterKeyLine, parseFrontmatter, yamlSentence } from "./frontmatter";
+import { describePathProblem, pathProblem } from "./paths";
+import { decodeText, lineCount } from "./text";
+import { assetKeyOf, type DesiredAsset, type DesiredFile } from "./types";
+import { writeZip } from "./zip";
 import type { Policy } from "@/server/policy";
 import type { AssetTypePolicy } from "@/server/policy/sections/asset-types";
-import { describeSchemaErrors, metadataValidator, resolvedSchema, type SchemaKind } from "./schemas";
-import { error, warning, type QuickFix, type ValidationResult } from "./types";
+import { describeSchemaErrors, metadataValidator, resolvedSchema, type SchemaKind } from "@/server/validation/schemas";
+import { error, warning, type QuickFix, type ValidationResult } from "@/server/validation/types";
 
 /**
  * Validate one draft asset (type, metadata, files) against asset-types.yaml

@@ -15,8 +15,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { type FormState, initialFormState } from "@/lib/spaces/form-state";
 import { Field, FieldError, selectClass } from "./field";
-import { type FormState, initialFormState } from "./form-state";
 import { roleLabel } from "./labels";
 import { SaveBar } from "./settings-card";
 import { useActionForm, useSavedToast } from "./use-action-form";

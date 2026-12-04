@@ -19,40 +19,32 @@ import { SOURCE_STYLE, SourceBadge } from "@/components/common/source-badge";
 import { StatTile } from "@/components/common/stat-tile";
 import { connectionStatusSpec } from "@/components/common/status-words";
 import { Time } from "@/components/common/time";
-import { dayKey, daysAgo } from "@/components/common/time-format";
+import { dayKey } from "@/components/common/time-format";
 import { getViewerZone } from "@/components/common/viewer-zone";
-import type { FormState } from "@/components/spaces/form-state";
 import { StartJobButton } from "@/components/spaces/start-job-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CHANGE_SOURCES } from "@/lib/assets/types";
+import type { FormState } from "@/lib/spaces/form-state";
 import { cn } from "@/lib/utils";
 import { can, requirePermission, requireUserOrRedirect, roleFor } from "@/server/auth/dal";
 import { roleNote } from "@/server/auth/role-words";
-import { countChangesBySource, countSettledUnknownSince, countUnknownByReason, listFeedItems } from "@/server/assets/feed";
 import { decodeParam } from "@/server/assets/guard";
-import { unknownReasonText } from "@/server/attribution/words";
-import { openExistingHistoryRepo } from "@/server/assets/repo";
 import { errorDetails, plainErrorText } from "@/server/jobs/error-text";
-import { latestFailedRun, latestOpenRunId, loadJobStatus } from "@/server/jobs/status";
 import { jobLabel, WORKER_WAIT_TEXT } from "@/server/jobs/words";
-import { listExportJobs } from "@/server/journals/queries";
 import { getAppPolicy } from "@/server/policy";
-import { connectionBlocksRelease, loadLatestRelease, RELEASE_SENTENCE, type ReleaseSummary } from "@/server/releases";
+import { connectionBlocksRelease, RELEASE_SENTENCE } from "@/server/releases";
 import { errorState, okState } from "@/server/spaces/action-result";
 import { actorOf } from "@/server/spaces/actor";
 import { parseConnectionDetail } from "@/server/spaces/connection-detail";
 import { connectionView } from "@/server/spaces/connection-state";
-import { getSpaceOverview } from "@/server/spaces/overview";
-import { getHistoryRepoForSpace, getSpaceByAlias, toHistoryRepoConfig } from "@/server/spaces/queries";
+import { loadSpaceHome } from "@/server/spaces/home";
+import { getSpaceByAlias } from "@/server/spaces/queries";
 import { requestConnectionTest } from "@/server/spaces/service";
-import { SYNC_SPACE_QUEUE } from "@/server/sync/contract";
 import { lastGoodSyncAt } from "@/server/sync/last-good";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Rows or groups on Home before "Show older changes" (pages/space-home.md) */
 const HOME_FEED_ENTRIES = 20;
-/** Changes read for grouping; groups can hold many rows */
-const HOME_FEED_READ = 200;
 
 const outlineSm = buttonVariants({ variant: "outline", size: "sm" });
 const ghostSm = buttonVariants({ variant: "ghost", size: "sm" });
@@ -67,41 +59,20 @@ export default async function SpaceHomePage({ params, searchParams }: PageProps<
   const sp = await searchParams;
   const filters = parseFeedFilters(sp, { range: "30d" });
   const policy = getAppPolicy().policy;
-  const retentionSince = daysAgo(policy.attribution.lookupEvents.retentionDays);
 
-  const [overview, repoRow, perms, feed, bySource, unknownRecent, unknownWhy, exports, zone, role] = await Promise.all([
-    getSpaceOverview(spaceId),
-    getHistoryRepoForSpace(space),
+  const [perms, zone, role] = await Promise.all([
     Promise.all(
-      (["sync.run", "spaces.manage", "journals.export", "reasons.write", "history.read", "releases.create"] as const).map(async (p) => [p, await can(user, p, spaceId)] as const),
-    ).then((e) => Object.fromEntries(e) as Record<"sync.run" | "spaces.manage" | "journals.export" | "reasons.write" | "history.read" | "releases.create", boolean>),
-    listFeedItems(spaceId, { sources: filters.sources, types: filters.types, since: feedSince(filters.range), name: filters.q, limit: HOME_FEED_READ }),
-    countChangesBySource(spaceId),
-    countSettledUnknownSince(spaceId, retentionSince),
-    countUnknownByReason(spaceId, retentionSince),
-    listExportJobs(spaceId, 20),
+      (["sync.run", "spaces.manage", "journals.export", "reasons.write", "history.read"] as const).map(async (p) => [p, await can(user, p, spaceId)] as const),
+    ).then((e) => Object.fromEntries(e) as Record<"sync.run" | "spaces.manage" | "journals.export" | "reasons.write" | "history.read", boolean>),
     getViewerZone(),
     roleFor(user, spaceId),
   ]);
-
-  // A requested sync that no worker has picked up, and the newest failure after the last connection check.
-  const [syncJob, laterFailure] = await Promise.all([
-    latestOpenRunId(spaceId, SYNC_SPACE_QUEUE).then((id) => loadJobStatus(id)),
-    space.connectionStatus === "ok" ? latestFailedRun(spaceId, space.connectionCheckedAt) : Promise.resolve(null),
-  ]);
-
-  // Releases card: the newest release and its changes since (history.read, like the Releases page)
-  const latestRelease: ReleaseSummary | null = perms["history.read"] ? await loadLatestRelease(space) : null;
-
-  let unpushed: number | null = null;
-  if (repoRow) {
-    try {
-      const repo = await openExistingHistoryRepo(toHistoryRepoConfig(repoRow));
-      unpushed = repo ? await repo.unpushedCommitCount() : null;
-    } catch {
-      unpushed = null;
-    }
-  }
+  // The page checked these permissions above; the loader only uses them to skip what the viewer would not see.
+  const { overview, repoRow, unpushed, feed, bySource, unknownRecent, unknownNotes, lastExportAt, syncJob, laterFailure, latestRelease } = await loadSpaceHome(space, {
+    feed: { sources: filters.sources, types: filters.types, since: feedSince(filters.range), name: filters.q },
+    canManage: perms["spaces.manage"],
+    canReadHistory: perms["history.read"],
+  });
 
   const run = sp.run;
   const registrationRunId = typeof run === "string" && UUID_RE.test(run) ? run : null;
@@ -111,12 +82,6 @@ export default async function SpaceHomePage({ params, searchParams }: PageProps<
   const name = space.displayName ?? space.alias;
   const terms = feedTerms();
   const totalChanges = CHANGE_SOURCES.reduce((n, s) => n + bySource[s], 0);
-  const lastExport = exports.find((e) => e.status === "succeeded");
-  // Why changes are Unknown, said only for the reasons that apply (not "older than 90 days" next to today's changes).
-  const unknownNotes = unknownReasonText(unknownWhy, {
-    retentionDays: policy.attribution.lookupEvents.retentionDays,
-    deliveryDelaySeconds: policy.attribution.eventDeliveryDelaySeconds,
-  });
 
   async function testConnection(): Promise<FormState> {
     "use server";
@@ -442,9 +407,9 @@ export default async function SpaceHomePage({ params, searchParams }: PageProps<
               ) : (
                 "No investigations copied from the space yet. They're copied here when someone exports journals."
               )
-            ) : lastExport ? (
+            ) : lastExportAt ? (
               <>
-                Last export <Time value={lastExport.createdAt} format="datetime" />
+                Last export <Time value={lastExportAt} format="datetime" />
               </>
             ) : (
               "No exports yet"

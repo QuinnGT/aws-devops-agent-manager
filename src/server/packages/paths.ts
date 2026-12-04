@@ -45,9 +45,10 @@ export function isSafeRelativePath(raw: string, maxLength?: number): boolean {
 
 const globCache = new Map<string, RegExp>();
 
-/** Glob to RegExp: `**` any number of segments, `*` within a segment, `?` one character. */
-export function globToRegExp(glob: string): RegExp {
-  let re = globCache.get(glob);
+/** Glob to RegExp: `**` any number of segments, `*` within a segment, `?` one character. Case-sensitive unless `ignoreCase`. */
+export function globToRegExp(glob: string, ignoreCase = false): RegExp {
+  const key = `${ignoreCase ? "i" : "s"}:${glob}`;
+  let re = globCache.get(key);
   if (re) return re;
   let out = "^";
   for (let i = 0; i < glob.length; i++) {
@@ -68,8 +69,8 @@ export function globToRegExp(glob: string): RegExp {
     else out += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
   }
   out += "$";
-  re = new RegExp(out, "u");
-  globCache.set(glob, re);
+  re = new RegExp(out, ignoreCase ? "iu" : "u");
+  globCache.set(key, re);
   return re;
 }
 

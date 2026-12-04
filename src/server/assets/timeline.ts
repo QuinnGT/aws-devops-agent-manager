@@ -25,7 +25,7 @@ import { listAssetCommits, openSpaceHistoryRepo, readCommittedAsset, readNotes, 
  */
 
 function policyFor(repo: SpaceRepo): Policy {
-  return getPolicyForRepo(repo.ok ? repo.repo.dir : null, repo.ok ? repo.layout.policyDir : undefined).policy;
+  return getPolicyForRepo(repo.ok ? repo.repo.dir : null).policy;
 }
 
 export interface NoteView {
@@ -125,13 +125,6 @@ export async function loadAssetDiff(space: SpaceRow, assetId: string, fromCommit
       diff: diffAssetVersions(va ?? empty, vb ?? empty),
     },
   };
-}
-
-/** The recorded version before `commit` in the asset's history (for "compare with previous"). */
-export function previousRecorded(entries: readonly HistoryEntry[], commit: string): string | null {
-  const recorded = entries.filter((e) => e.inGit && e.commit);
-  const i = recorded.findIndex((e) => e.commitHash === commit);
-  return i >= 0 ? (recorded[i + 1]?.commitHash ?? null) : null;
 }
 
 // ---------- space timeline ----------

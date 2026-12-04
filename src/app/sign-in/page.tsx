@@ -12,6 +12,11 @@ export default async function SignInPage() {
         <h1 className="text-xl font-semibold">DevOps Agent Manager</h1>
         {oidc ? (
           <SignInButton providerId={oidc.providerId} />
+        ) : env().devBypass ? (
+          <p className="text-sm text-muted-foreground">
+            The local sign-in bypass answers only requests to 127.0.0.1, localhost or [::1], or to a host listed in
+            DAM_ALLOWED_ORIGINS. Open the app at one of those addresses.
+          </p>
         ) : (
           <p className="text-sm text-muted-foreground">
             Sign-in is not configured, so the app rejects every request. Set OIDC_ISSUER, OIDC_CLIENT_ID and

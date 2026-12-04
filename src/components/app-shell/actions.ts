@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import type { MessageResult } from "@/components/common/message-result";
 import { AuthError, permissionsIn, requirePermission, requireUser, type AppUser } from "@/server/auth/dal";
 import { listIndexedAssets } from "@/server/assets/queries";
 import { assetLabel } from "@/server/history/display-name";
@@ -18,12 +19,10 @@ import { spaceBase } from "./nav";
 
 const aliasSchema = z.string().min(1).max(100);
 
-export type ShellActionResult = { ok: true; message: string; runId?: string } | { ok: false; message: string };
-
 const NO_ACCESS = "You don't have permission to do this in this space.";
 
 /** "Sync now" in the top bar and in Home callouts. */
-export async function syncNowAction(alias: string): Promise<ShellActionResult> {
+export async function syncNowAction(alias: string): Promise<MessageResult<{ runId?: string }>> {
   const parsed = aliasSchema.safeParse(alias);
   const space = parsed.success ? await getSpaceByAlias(parsed.data) : null;
   // A missing space and a missing permission read the same, so the action doesn't reveal which spaces exist.

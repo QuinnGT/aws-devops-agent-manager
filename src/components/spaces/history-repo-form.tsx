@@ -7,8 +7,8 @@ import { Checkbox } from "@/components/common/checkbox";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import type { FormState } from "@/lib/spaces/form-state";
 import { CheckField, Field, FormMessage } from "./field";
-import type { FormState } from "./form-state";
 import { useActionForm } from "./use-action-form";
 
 export interface HistoryRepoValues {

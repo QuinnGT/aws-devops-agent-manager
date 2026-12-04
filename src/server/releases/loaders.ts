@@ -24,7 +24,7 @@ import { parseManifest, type ManifestAsset } from "./manifest";
 import { changeTimesAfter, getRelease, getReleaseByName, latestRelease, listReleases, type ReleaseRow } from "./queries";
 import { planRollback, type RollbackDeps, type RollbackPreview, type RollbackTargetRequest } from "./rollback";
 import { readAssetJsonAt } from "./source";
-import { buildReleaseTable, countAfter, groupRollbackRows, releaseAnchor, type ReleaseChangeCounts, type ReleaseTableRow, type RollbackGroups } from "./views";
+import { buildReleaseTable, countAfter, groupRollbackRows, releaseAnchor, type ReleaseChangeCounts, type ReleaseTableRow, type RollbackGroups } from "./view";
 
 /**
  * Data for the release pages. Read-only. Each loader takes the

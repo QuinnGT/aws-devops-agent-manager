@@ -29,8 +29,6 @@ describe("revision branches", () => {
   it(
     "commits files to a branch without touching the working copy or the default branch",
     async () => {
-      await repo.createBranch("revision/s/v1", main1);
-      expect(await repo.branchHead("revision/s/v1")).toBe(main1);
       const icon = Buffer.from([0x89, 0x50, 0x00, 0xff, 0x0a, 0x0d]);
       const c1 = await repo.commitToBranch(
         "revision/s/v1",
@@ -39,9 +37,12 @@ describe("revision branches", () => {
           { path: "packages/s/v1/skills/x.zip", content: icon },
           { path: "packages/s/v1/a b/ü.md", content: "unicode path\n" },
         ],
-        { message: "Start", author: who, committer: who, date, trailers: [["Revision-Id", "r1"], ["Finding-Id", "f1"], ["Finding-Id", "f2"], ["Empty", null]], expectedHead: main1 },
+        { message: "Start", author: who, committer: who, date, trailers: [["Revision-Id", "r1"], ["Finding-Id", "f1"], ["Finding-Id", "f2"], ["Empty", null]], createFrom: main1 },
       );
       expect(c1).toMatch(/^[0-9a-f]{40}$/);
+      // The branch and its first commit come from one git step: it starts at main1 and already holds the files.
+      expect(await repo.branchHead("revision/s/v1")).toBe(c1);
+      expect(await repo.resolveCommit(`${c1}^`)).toBe(main1);
       expect(await repo.head()).toBe(main1);
       expect((await simpleGit(repo.dir).raw(["status", "--porcelain"])).trim()).toBe("");
       expect((await simpleGit(repo.dir).raw(["symbolic-ref", "--short", "HEAD"])).trim()).toBe("main");
@@ -85,14 +86,21 @@ describe("revision branches", () => {
   );
 
   it(
-    "refuses a commit when the branch moved, a branch that exists, and unsafe names",
+    "refuses a commit when the branch moved, a branch that exists, a missing commit and unsafe names",
     async () => {
       const head = (await repo.branchHead("revision/s/v1"))!;
       await expect(repo.commitToBranch("revision/s/v1", [{ path: "packages/s/v1/x.md", content: "x\n" }], { message: "Stale", author: who, committer: who, date, expectedHead: main1 })).rejects.toBeInstanceOf(BranchMovedError);
       expect(await repo.branchHead("revision/s/v1")).toBe(head);
-      await expect(repo.createBranch("revision/s/v1", main1)).rejects.toThrow();
-      await expect(repo.createBranch("revision/s/bad..name", main1)).rejects.toThrow(/branch name/);
-      await expect(repo.createBranch("-x", main1)).rejects.toThrow(/unsafe/);
+      const first = { message: "First", author: who, committer: who, date, createFrom: main1 };
+      const file = [{ path: "packages/s/v1/x.md", content: "x\n" }];
+      await expect(repo.commitToBranch("revision/s/v1", file, first)).rejects.toBeInstanceOf(BranchMovedError);
+      expect(await repo.branchHead("revision/s/v1")).toBe(head);
+      await expect(repo.commitToBranch("revision/s/bad..name", file, first)).rejects.toThrow(/branch name/);
+      await expect(repo.commitToBranch("-x", file, first)).rejects.toThrow(/unsafe/);
+      await expect(repo.commitToBranch("revision/s/new", file, { ...first, createFrom: "f".repeat(40) })).rejects.toThrow(/no commit/);
+      // A first commit that fails leaves no branch behind.
+      await expect(repo.commitToBranch("revision/s/new", [{ path: "../escape.md", content: "x" }], first)).rejects.toThrow(/unsafe path/);
+      expect(await repo.branchHead("revision/s/new")).toBeNull();
       await expect(repo.commitToBranch("revision/s/v1", [{ path: "../escape.md", content: "x" }], { message: "x", author: who, committer: who, date })).rejects.toThrow(/unsafe path/);
       expect(await repo.branchHead("revision/s/none")).toBeNull();
       await expect(repo.commitToBranch("revision/s/none", [], { message: "x", author: who, committer: who, date })).rejects.toThrow(/no branch/);

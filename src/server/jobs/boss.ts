@@ -10,7 +10,11 @@ export function boss(): Promise<PgBoss> {
     b.on("error", (err) => console.error("[pg-boss]", err));
     await b.start();
     return b;
-  })();
+  })().catch((err: unknown) => {
+    // A failed start (database not ready yet) must not stay cached: the next call starts again.
+    g.__damBoss = undefined;
+    throw err;
+  });
   return g.__damBoss;
 }
 

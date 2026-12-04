@@ -17,7 +17,7 @@ import { saveRevisionHandler, type SaveRevisionInput } from "./save";
 import { requestCreateRevision, requestSaveRevision } from "./service";
 import { addTestLayouts } from "@/server/packages/test-support/policy";
 import { GLOBAL_MD, PACKAGE_FILES, SAFETY } from "./test-support";
-import { loadRevisionPage, loadSaveFindings, readRevisionFile } from "./views";
+import { loadRevisionPage, loadSaveFindings, readRevisionFile } from "./view";
 
 // Jobs run directly in this test; nothing is sent to pg-boss.
 vi.mock("@/server/jobs/enqueue", () => ({ enqueue: vi.fn(async () => crypto.randomUUID()) }));

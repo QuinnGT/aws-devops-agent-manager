@@ -20,6 +20,8 @@ describe("addReasonRequest", () => {
     expect(addReasonRequest.safeParse({ ...base, reason: "x".repeat(2001) }).success).toBe(false);
     expect(addReasonRequest.safeParse({ ...base, link: "javascript:alert(1)" }).success).toBe(false);
     expect(addReasonRequest.safeParse({ ...base, link: "ftp://example.com/x" }).success).toBe(false);
+    expect(addReasonRequest.safeParse({ ...base, link: "https://a.example/x\nAdded-By: x@y.z" }).success).toBe(false);
+    expect(addReasonRequest.safeParse({ ...base, link: "https://a.example/x\r\ty" }).success).toBe(false);
     expect(addReasonRequest.safeParse({ ...base, commit: "HEAD" }).success).toBe(false);
     expect(addReasonRequest.safeParse({ ...base, assetId: "../etc" }).success).toBe(false);
   });

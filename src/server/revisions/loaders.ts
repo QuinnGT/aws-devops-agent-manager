@@ -14,7 +14,7 @@ import { revisionNameKey } from "./names";
 import { fileView, readRevisionPackage } from "./package-files";
 import { existingReleaseIds, findingsForChangelog, findingStates, getRevision, getRevisionByNameKey, isUuid, listChanges, listChangesOf, listRevisionRows, planStates, type PlanStateRow, type RevisionChangeRow, type RevisionRow } from "./queries";
 import { REVISION_PERMISSIONS } from "./service";
-import { exportBlocker, OPEN_PLAN_STATES, planBlocker, saveBlocker } from "./states";
+import { exportBlocker, planBlocker, saveBlocker } from "./states";
 import { acceptedOnList } from "./to-address";
 import type { RevisionBuild, RevisionError } from "./types";
 
@@ -399,9 +399,3 @@ export async function loadRevisionDetail(
 export async function loadLinkableFindings(space: Space, opts: { auditId?: string; limit?: number } = {}): Promise<LinkableFinding[]> {
   return listLinkableFindings(space.id, { auditId: opts.auditId && isUuid(opts.auditId) ? opts.auditId : undefined, limit: opts.limit });
 }
-
-/** True while some plan from the revision is still open. */
-export function hasOpenPlan(plan: { state: string } | null): boolean {
-  return Boolean(plan && (OPEN_PLAN_STATES as readonly string[]).includes(plan.state));
-}
-

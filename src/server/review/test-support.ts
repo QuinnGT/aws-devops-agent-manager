@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { NormBundle, NormRecord } from "@/server/analyzers/normalize";
 import { normalizeBundle } from "@/server/analyzers/normalize";
-import { markdownBundle } from "@/server/analyzers/testing";
+import { markdownBundle } from "@/server/analyzers/test-support";
 import type { AuditProfile, ReviewRunInput } from "@/server/audits/contract";
 import { getAppPolicy } from "@/server/policy";
 import { BENCHMARK_AUDIT_DIR, BENCHMARK_JOURNALS_DIR } from "../../../test/helpers/fixtures";

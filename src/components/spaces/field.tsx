@@ -103,9 +103,6 @@ export function CheckField({
 export const selectClass =
   "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:border-destructive dark:bg-input/30 dark:[&>option]:bg-popover";
 
-/** Classes for a native checkbox. */
-export const checkboxClass = "size-4 rounded border-input accent-primary";
-
 /**
  * A rejected save: a destructive callout with the server's message (it says
  * what to do next). Confirmations are toasts (useSavedToast), so nothing

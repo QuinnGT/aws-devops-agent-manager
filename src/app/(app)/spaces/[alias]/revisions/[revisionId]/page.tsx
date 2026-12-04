@@ -16,7 +16,7 @@ import { roleNote } from "@/server/auth/role-words";
 import { policyForSpace } from "@/server/journals/policy";
 import type { PlanState } from "@/server/plans/types";
 import { REVISION_PERMISSIONS } from "@/server/revisions";
-import { loadRevisionPage, loadSaveFindings, readRevisionFile, type RevisionPage } from "@/server/revisions/views";
+import { loadRevisionPage, loadSaveFindings, readRevisionFile, type RevisionPage } from "@/server/revisions/view";
 import { getSpaceByAlias } from "@/server/spaces/queries";
 import { abandonRevisionAction, createRevisionPlanAction, removeToAddressFindingAction, saveRevisionAction } from "../actions";
 

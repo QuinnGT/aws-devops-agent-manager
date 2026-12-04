@@ -52,12 +52,6 @@ export async function listRevisionRows(spaceId: string, opts: { limit: number; o
   return db().select().from(revisions).where(eq(revisions.spaceId, spaceId)).orderBy(desc(revisions.updatedAt), revisions.name).limit(opts.limit).offset(opts.offset);
 }
 
-export async function getRevisionByPlanId(planId: string): Promise<RevisionRow | null> {
-  if (!isUuid(planId)) return null;
-  const [row] = await db().select().from(revisions).where(eq(revisions.planId, planId));
-  return row ?? null;
-}
-
 export async function updateRevision(revisionId: string, patch: Partial<Omit<NewRevisionRow, "id" | "spaceId">>): Promise<void> {
   await db()
     .update(revisions)

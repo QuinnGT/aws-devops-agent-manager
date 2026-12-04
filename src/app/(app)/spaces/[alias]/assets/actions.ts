@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import type { MessageResult } from "@/components/common/message-result";
 import { recordAuditEvent } from "@/server/audit-log";
 import { AuthError, permissionsIn, requirePermission, type AppUser } from "@/server/auth/dal";
 import { URL_ASSET_ID } from "@/server/assets/config";
@@ -23,8 +24,6 @@ import { getSpaceByAlias, type Space } from "@/server/spaces/queries";
  * call the drafts or releases service with the acting user.
  */
 
-export type AssetActionResult = { ok: true; message: string } | { ok: false; message: string };
-
 const NO_ACCESS = "You don't have permission to do this in this space.";
 
 const target = z.object({ alias: z.string().min(1).max(100), assetId: z.string().regex(URL_ASSET_ID) });
@@ -35,7 +34,7 @@ interface Context {
   asset: IndexedAsset;
 }
 
-type Lookup = { ok: true; ctx: Context } | { ok: false; result: AssetActionResult };
+type Lookup = { ok: true; ctx: Context } | { ok: false; result: MessageResult };
 
 async function lookup(input: unknown, permission: Permission): Promise<Lookup> {
   const parsed = target.safeParse(input);
@@ -76,7 +75,7 @@ async function ensureDraft(ctx: Context, actor: DraftActor): Promise<string> {
   return (await createDraftFromAsset({ spaceId: ctx.space.id, assetId: ctx.asset.assetId }, actor)).draftId;
 }
 
-function failure(err: unknown, what: string): AssetActionResult {
+function failure(err: unknown, what: string): MessageResult {
   if (err instanceof AuthError) return { ok: false, message: err.status === 401 ? "Sign in again to continue." : NO_ACCESS };
   if (err instanceof PlanServiceError) return { ok: false, message: err.message };
   if (err instanceof ReleaseError) {
@@ -90,7 +89,7 @@ function failure(err: unknown, what: string): AssetActionResult {
 const statusInput = z.enum(["ACTIVE", "INACTIVE"]);
 
 /** The Active switch: put the status change in the user's draft of the asset. */
-export async function setStatusInDraftAction(alias: string, assetId: string, status: string): Promise<AssetActionResult> {
+export async function setStatusInDraftAction(alias: string, assetId: string, status: string): Promise<MessageResult> {
   const found = await lookup({ alias, assetId }, "drafts.write");
   if (!found.ok) return found.result;
   const parsed = statusInput.safeParse(status);
@@ -123,7 +122,7 @@ export async function setStatusInDraftAction(alias: string, assetId: string, sta
 const versionInput = z.coerce.number().int().min(1).max(1_000_000_000);
 
 /** "Restore v<N> as a plan" and "Restore as a plan": a rollback plan for one version of the asset. */
-export async function restoreVersionAction(alias: string, assetId: string, version: number): Promise<AssetActionResult> {
+export async function restoreVersionAction(alias: string, assetId: string, version: number): Promise<MessageResult> {
   const found = await lookup({ alias, assetId }, "plans.create");
   if (!found.ok) return found.result;
   const parsed = versionInput.safeParse(version);

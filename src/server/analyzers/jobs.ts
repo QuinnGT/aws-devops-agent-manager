@@ -10,4 +10,4 @@ export const analyzersRunJob = defineJob({
 });
 
 /** Jobs for the analyzers module. Register each job with defineJob and list it here. */
-export const jobs: JobDefinition[] = [analyzersRunJob as unknown as JobDefinition];
+export const jobs: JobDefinition[] = [analyzersRunJob];

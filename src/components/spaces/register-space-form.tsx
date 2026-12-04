@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { FormState } from "@/lib/spaces/form-state";
 import { Field, FieldError, FormMessage, selectClass } from "./field";
-import type { FormState } from "./form-state";
 import { HistoryRepoFields } from "./history-repo-form";
 import { SettingsCard } from "./settings-card";
 import { useActionForm } from "./use-action-form";

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Callout } from "@/components/common/callout";
+import { saveBlob } from "@/components/common/save-blob";
 import { SectionCard } from "@/components/common/section-card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -44,19 +45,6 @@ type DialogState =
   | { mode: "passed-check"; warnings: ExportViolation[] }
   | { mode: "warned"; fileName: string; warnings: ExportViolation[] }
   | { mode: "error"; message: string };
-
-function download(fileName: string, html: string) {
-  // The file is saved, never opened in this app's origin.
-  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  a.rel = "noopener";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 
 async function callExport(alias: string, auditId: string, audience: Audience, checkOnly: boolean): Promise<Body | { error: string }> {
   const url = `/api/spaces/${encodeURIComponent(alias)}/audits/${encodeURIComponent(auditId)}/report/export?audience=${audience}${checkOnly ? "&check=1" : ""}`;
@@ -187,7 +175,7 @@ export function ExportCard({
     }
     router.refresh();
     if (!r.ok) return setState({ mode: "refused", violations: r.violations, warnings: r.warnings, checkOnly: false });
-    download(r.fileName, r.html);
+    saveBlob(new Blob([r.html], { type: "text/html;charset=utf-8" }), r.fileName);
     if (r.warnings.length) return setState({ mode: "warned", fileName: r.fileName, warnings: r.warnings });
     setOpen(false);
     toast.success(`Exported ${r.fileName}`);

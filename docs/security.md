@@ -22,6 +22,8 @@ There are two modes.
 
 The check looks at the bind address. It cannot see a reverse proxy or a tunnel in front of a loopback port. Anything that forwards traffic to a port that runs with the bypass gives that access to whoever can reach the forwarder. Never combine the two.
 
+With the bypass on, the app also signs in only requests whose `Host` header is `127.0.0.1`, `localhost` or `[::1]` (any port), or a host listed in `DAM_ALLOWED_ORIGINS`. A request with any other host, or none, is treated as signed out. This stops DNS rebinding: a web page whose own name was made to point at 127.0.0.1 sends its own name as the host, so it can't act as the local user.
+
 **Hosted mode** uses one OpenID Connect provider (Okta, IAM Identity Center, Cognito or similar) through Better Auth, with authorization code flow and PKCE. Email and password sign-in is off. Sessions are stored in Postgres. With no provider and no bypass, the app rejects every request. Settings are in [Configuration](configuration.md#sign-in). Hosted mode is not ready for use yet: [Roadmap](roadmap.md#self-hosting) lists what is still open.
 
 ## Roles and permissions

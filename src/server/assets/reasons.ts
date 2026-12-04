@@ -7,7 +7,7 @@ import { db } from "@/server/db/client";
 import { assetReasons } from "@/server/db/schema";
 import type { HistoryRepo } from "@/server/git/history-repo";
 import type { JobContext } from "@/server/jobs/registry";
-import { getAppPolicy } from "@/server/policy";
+import { getPolicyForRepo } from "@/server/policy";
 import { getHistoryRepoForSpace, getSpaceById, toHistoryRepoConfig } from "@/server/spaces/queries";
 import { ASSET_BROWSER, URL_ASSET_ID, URL_COMMIT } from "./config";
 import { getAssetChangeByCommit, type AssetChange } from "./queries";
@@ -23,7 +23,9 @@ const httpLink = z
   .string()
   .trim()
   .max(2000)
+  // URL parsing drops tabs and line breaks, so a link could smuggle a line such as "Added-By: x" into the git note.
   .refine((s) => {
+    if (/[\r\n\t]/.test(s)) return false;
     try {
       const u = new URL(s);
       return u.protocol === "https:" || u.protocol === "http:";
@@ -99,8 +101,6 @@ export interface AddReasonResult {
 
 /** Worker handler for assets.add-reason. */
 export async function addReasonHandler(input: AddReasonInput, ctx: JobContext): Promise<AddReasonResult> {
-  const policy = getAppPolicy().policy;
-  const notesRef = policy.historyLayout.notesRef;
   await validateAddReason(input);
   const space = await getSpaceById(input.spaceId);
   const repoRow = space ? await getHistoryRepoForSpace(space) : null;
@@ -108,6 +108,8 @@ export async function addReasonHandler(input: AddReasonInput, ctx: JobContext): 
   const repo = await openExistingHistoryRepo(toHistoryRepoConfig(repoRow));
   if (!repo) throw new ReasonError(`The history repository ${repoRow.name} has no working copy`);
   if (!(await commitBelongsToAsset(repo, input.commit, input.assetId))) throw new ReasonError("That commit is not in the history repository for this asset");
+  const policy = getPolicyForRepo(repo.dir).policy;
+  const notesRef = policy.historyLayout.notesRef;
   await ctx.progress(0.3, "Adding the note");
 
   const existing = await repo.note(input.commit, notesRef);
