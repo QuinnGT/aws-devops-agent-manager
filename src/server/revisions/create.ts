@@ -314,7 +314,7 @@ async function createRevision(row: RevisionRow, ctx: JobContext, deps: CreateRev
   const files = check.build.contents;
 
   await ctx.progress(0.8, "Committing the package");
-  await repo.createBranch(row.branch, commit);
+  // The branch and its first commit are one git step, so a failure here leaves no branch that blocks the name.
   const createdCommit = await repo.commitToBranch(row.branch, packageFileChanges(null, files, row.packageDir), {
     message: fillTemplate(policy.revisions.create.commitMessage, { name: row.name, spaceAlias: space.alias, base: row.base.label }),
     author: { name: row.createdBy, email: row.createdBy },
@@ -325,7 +325,7 @@ async function createRevision(row: RevisionRow, ctx: JobContext, deps: CreateRev
       [TRAILERS.spaceAlias, space.alias],
     ],
     allowEmpty: true,
-    expectedHead: commit,
+    createFrom: commit,
   });
   if (!createdCommit) throw new Error("The first revision commit was not created.");
 

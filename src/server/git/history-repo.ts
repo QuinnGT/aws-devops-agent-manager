@@ -82,6 +82,8 @@ export interface BranchCommitOptions extends Omit<CommitOptions, "trailers"> {
   trailers?: readonly (readonly [string, string | number | null | undefined])[];
   /** Refuse the commit (BranchMovedError) unless the branch is at this commit */
   expectedHead?: string | null;
+  /** Make the branch with this commit: it starts at this commit and the new commit is its first. Refused (BranchMovedError) when the branch already exists. */
+  createFrom?: string;
 }
 
 /** One file of a tree listing (git ls-tree -r -l). */
@@ -467,27 +469,19 @@ export class HistoryRepo {
     return out;
   }
 
-  /** Create a local branch at a commit. Fails when the branch already exists. Worker only. */
-  async createBranch(branch: string, fromCommit: string): Promise<void> {
-    assertWorker("create a branch in a history repository");
-    const ref = await this.branchRef(branch);
-    const commit = await this.resolveCommit(fromCommit);
-    if (!commit) throw new GitWriteError(`no commit ${fromCommit}`);
-    await withLock(this.dir, () => this.plumb(["update-ref", "-m", "create revision branch", ref, commit, ZERO_OID]));
-  }
-
   /**
    * Commit file changes on a branch that is not checked out, without touching
    * the working copy. Returns the new commit, or null when the changes leave
-   * the tree as it was (unless allowEmpty). Worker only; serialized per
-   * repository; the ref update is a compare-and-swap against the parent.
+   * the tree as it was (unless allowEmpty), and then makes no branch either.
+   * Worker only; serialized per repository; the ref update is a
+   * compare-and-swap against the parent.
    */
   async commitToBranch(branch: string, changes: readonly FileChange[], opts: BranchCommitOptions): Promise<string | null> {
     assertWorker("commit to a history repository");
     const ref = await this.branchRef(branch);
     return withLock(this.dir, async () => {
-      const parent = await this.branchHead(branch);
-      if (!parent) throw new GitWriteError(`there is no branch ${branch}`);
+      const parent = opts.createFrom ? await this.resolveCommit(opts.createFrom) : await this.branchHead(branch);
+      if (!parent) throw new GitWriteError(opts.createFrom ? `no commit ${opts.createFrom}` : `there is no branch ${branch}`);
       if (opts.expectedHead && opts.expectedHead !== parent) throw new BranchMovedError(branch, opts.expectedHead, parent);
       const scratch = path.join(this.dir, ".git", `dam-branch-${randomUUID()}`);
       const indexFile = path.join(scratch, "index");
@@ -538,7 +532,7 @@ export class HistoryRepo {
           .toString("utf8")
           .trim();
         try {
-          await this.plumb(["update-ref", "-m", "revision save", ref, commit, parent]);
+          await this.plumb(["update-ref", "-m", opts.createFrom ? "create revision branch" : "revision save", ref, commit, opts.createFrom ? ZERO_OID : parent]);
         } catch {
           throw new BranchMovedError(branch, parent, await this.branchHead(branch));
         }
