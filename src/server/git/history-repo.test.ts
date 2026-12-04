@@ -27,6 +27,12 @@ describe("HistoryRepo.open", () => {
     ...extra,
   });
 
+  async function bareRemote(name: string): Promise<string> {
+    const remote = path.join(root, `${name}.git`);
+    await simpleGit().raw(["init", "--bare", "-q", remote]);
+    return remote;
+  }
+
   /** A bare remote whose default branch is `head`, with one commit on it and one more on each of `others`. */
   async function remoteWithBranches(name: string, head: string, others: string[] = []): Promise<string> {
     const remote = path.join(root, `${name}.git`);
@@ -113,6 +119,33 @@ describe("HistoryRepo.open", () => {
       });
     }
     expect(await repo.unpushedCommitCount()).toBe(2);
+  }, GIT_TIMEOUT_MS);
+
+  it("pushes to a remote added or changed after the working copy was created", async () => {
+    const cfg = localConfig("r4", "late-remote");
+    const first = await bareRemote("late-first");
+    const second = await bareRemote("late-second");
+    const third = await bareRemote("late-third");
+    const local = await HistoryRepo.open(cfg);
+    const c1 = await local.writeAndCommit([{ path: "a.txt", content: "a\n" }], commitOpts("first"));
+
+    // The repository started with no remote; the URL and the push flag were set later.
+    const added = await HistoryRepo.open({ ...cfg, remoteUrl: first, pushEnabled: true });
+    expect(await added.push()).toBe(true);
+    expect(await remoteHead(first, "refs/heads/main")).toBe(c1);
+
+    // The URL was edited afterwards.
+    const c2 = await added.writeAndCommit([{ path: "b.txt", content: "b\n" }], commitOpts("second"));
+    const moved = await HistoryRepo.open({ ...cfg, remoteUrl: second, pushEnabled: true });
+    expect(await moved.push()).toBe(true);
+    expect(await remoteHead(second, "refs/heads/main")).toBe(c2);
+    expect(await remoteHead(first, "refs/heads/main")).toBe(c1);
+
+    // pushBranch follows the same URL.
+    await simpleGit(moved.dir).raw(["branch", "side"]);
+    const again = await HistoryRepo.open({ ...cfg, remoteUrl: third, pushEnabled: true });
+    expect(await again.pushBranch("side")).toBe(true);
+    expect(await remoteHead(third, "refs/heads/side")).toBe(c2);
   }, GIT_TIMEOUT_MS);
 
 });

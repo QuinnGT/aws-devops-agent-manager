@@ -554,8 +554,18 @@ export class HistoryRepo {
     assertWorker("push a history repository");
     if (!this.config.remoteUrl || !this.config.pushEnabled) return false;
     const ref = await this.branchRef(branch);
-    await withLock(this.dir, () => this.git.push("origin", `${ref}:${ref}`));
+    await withLock(this.dir, async () => {
+      await this.syncOrigin(this.config.remoteUrl!);
+      await this.git.push("origin", `${ref}:${ref}`);
+    });
     return true;
+  }
+
+  /** Make `origin` the configured URL: the working copy may predate the URL or hold an older one. Call under the lock. */
+  private async syncOrigin(url: string): Promise<void> {
+    const current = (await this.git.raw(["config", "--get", "remote.origin.url"])).trim();
+    if (!current) await this.git.raw(["remote", "add", "origin", url]);
+    else if (current !== url) await this.git.raw(["remote", "set-url", "origin", url]);
   }
 
   // ---------- writes (worker only, serialized per repository) ----------
@@ -656,6 +666,7 @@ export class HistoryRepo {
     assertWorker("push a history repository");
     if (!this.config.remoteUrl || !this.config.pushEnabled) return false;
     await withLock(this.dir, async () => {
+      await this.syncOrigin(this.config.remoteUrl!);
       await this.git.push("origin", this.config.defaultBranch, ["--follow-tags"]);
       if (notesRef) await this.git.push("origin", notesRef);
     });
