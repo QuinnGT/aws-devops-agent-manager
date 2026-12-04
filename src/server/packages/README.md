@@ -14,7 +14,7 @@ Rules live in policy, not code:
 | `policy/package-layouts.yaml` | Layouts (`instruction-folders`, `instruction-folders-shared`, `agent-space-folders`): where instructions, skills and memory live, or the Agent Space folders and their descriptors, which files are not assets, agent type names, shared sections and their markers, what to do with duplicate names, build steps and package checks |
 | `policy/agent-types.yaml` (foundation) | Agent type IDs; injected into the schemas as `#/$defs/agentType` |
 
-Import from `@/server/packages` and `@/server/validation`.
+There are no index files: import from the file that defines what you need, for example `@/server/packages/read` or `@/server/validation/types`.
 
 ## Core types
 
