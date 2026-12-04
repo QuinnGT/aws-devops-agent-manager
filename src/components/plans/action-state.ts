@@ -6,7 +6,3 @@
 export type ActionResult<T = unknown> =
   | ({ ok: true } & T)
   | { ok: false; message: string; fieldErrors: Record<string, string> };
-
-export function fieldError(r: ActionResult<unknown> | null, field: string): string | null {
-  return r && !r.ok ? (r.fieldErrors[field] ?? null) : null;
-}

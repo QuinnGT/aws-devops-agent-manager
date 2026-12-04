@@ -91,7 +91,7 @@ Every page under `src/app/(app)/` gets the shell from the layout.
 
 - **Sidebar.** shadcn `Sidebar` (`pnpm dlx shadcn@4.23.0 add sidebar`), `variant="sidebar"`, `collapsible="offcanvas"`, default width 16rem. `SidebarTrigger` sits at the left of the top bar; Cmd+B / Ctrl+B toggles it. Below the hook's mobile breakpoint (check `src/hooks/use-mobile.ts` after adding; the shadcn template uses 768 px) it becomes a sheet.
 - **Sidebar header.** Space switcher (DropdownMenu listing spaces with region and connection dot, then "All spaces", and "Register a space" for Admins), then a Search button that opens the command dialog (Cmd+K).
-- **Navigation.** Groups and items, each with a lucide icon and a text label. Hide an item when the user lacks its read permission. A group left with one visible item joins the group above (a Viewer's All spaces sits under Investigations), so no heading sits over a lone item. Items for later phases stay visible with a dashed "Planned" badge, whose tooltip says "Planned for phase <N>", and their route shows the phase placeholder (see "Patterns").
+- **Navigation.** Groups and items, each with a lucide icon and a text label. Hide an item when the user lacks its read permission. A group left with one visible item joins the group above (a Viewer's All spaces sits under Investigations), so no heading sits over a lone item.
 
 | Group | Item | Route | Icon | Read permission | Phase |
 |---|---|---|---|---|---|
@@ -133,7 +133,6 @@ These live in `src/components/common/` unless noted. Pages use them as they are.
 | `StatTile` | `icon`, `label`, `value`, `detail?`, `action?` | Card with a 12 px label, 22 px value, 12 px detail and an optional small button. |
 | `EmptyState` | `title`, `children`, `action?` | Bold title, one or two sentences, and one action if the user can act. |
 | `DisabledReason` | `reason`, one child button | Renders the child disabled, puts the reason text beside or below it with a lock icon, and links them with `aria-describedby`. |
-| `PhasePlaceholder` | `phase`, `title`, `description` | The page for a nav item whose phase isn't built: the "Planned" badge in the header, then an `EmptyState` whose title says what the page will do and whose body says "This part of the app isn't built yet." The phase number appears only in the badge's tooltip. |
 | `ChangeFeed`, `ChangeRow` | `items: FeedItem[]`, `limit?`, `showFilters?`, `canWriteReasons` | Groups items, adds day headers and row actions as in `pages/space-home.md`. Filters read and write URL search params. Used by Home and History. |
 | `StatusBadge` | `tone`, `icon?`, `label` | One badge for plan states and validation; presets in `STATUS`. 12% tint, 40 to 45% border, `-fg` text. |
 | `ChangeChip` | `word`, `label?` | Icon plus text for plan-item, drift and import change words; the word table is `CHANGE_WORDS`. |
@@ -195,7 +194,7 @@ A small client effect in the shell writes the browser's time zone to a `tz` cook
 **Disabled and hidden actions.**
 - Hide an action the user's role can never perform.
 - Disable an action the current state blocks, and show the reason with `DisabledReason`.
-- Don't render actions for features that don't exist yet. The nav item and its `PhasePlaceholder` cover that.
+- Don't render actions for features that don't exist yet.
 
 **Empty states.** Use `EmptyState`. Say what will appear and how to get it, for example: "No investigations cached yet." plus "Export journals".
 
@@ -247,7 +246,6 @@ A small client effect in the shell writes the browser's time zone to a `tz` cook
   | Roll back, rollback | Restore: "Restore v13 as a plan", "Restore this version", "Restore this release", plan titles "Restore <name> to v13" and "Restore <space> to release <name>". Code identifiers and audit action names keep "rollback". |
   | GENERIC (as a name) | Global instructions |
   | Managed store: content editing | Managed memories can be edited. When plans.yaml turns it off: "Editing memories in managed stores is turned off in this app's plan rules. You can still switch them on or off." |
-  | Phase 3, Phase 4, "arrives with phase N" | Badge "Planned" (tooltip "Planned for phase N"); placeholder "This part of the app isn't built yet." |
   | client token | Each change is sent once, even if apply is retried. |
   | compares content hashes | Reads every asset back and checks it matches the plan. |
   | git note, commit, manifest, tag (copy for non-admins) | The effect first: "Saved with this change in the history", "Saved in the history repository". The technical name stays in Admin settings and mono meta. |

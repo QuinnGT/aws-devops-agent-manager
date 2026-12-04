@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import { PhaseBadge } from "@/components/common/phase-badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -176,11 +175,10 @@ export function AppSidebar({ spaces, user, flags, lastAlias }: { spaces: ShellSp
                     const Icon = item.icon;
                     return (
                       <SidebarMenuItem key={item.key}>
-                        <SidebarMenuButton asChild isActive={active} className={cn("text-[13.5px]", active && "font-semibold", item.placeholder && "text-muted-foreground")}>
+                        <SidebarMenuButton asChild isActive={active} className={cn("text-[13.5px]", active && "font-semibold")}>
                           <Link href={href} aria-current={active ? "page" : undefined} onClick={() => isMobile && setOpenMobile(false)}>
                             <Icon aria-hidden />
                             <span className="flex-1 truncate">{item.label}</span>
-                            {item.placeholder ? <PhaseBadge phase={item.phase} /> : null}
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>

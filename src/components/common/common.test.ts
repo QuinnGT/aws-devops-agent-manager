@@ -3,8 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { FeedItem } from "@/lib/assets/types";
 import { ConnectionNextStep } from "./connection-next-step";
-import { PhaseBadge } from "./phase-badge";
-import { phasePlaceholderText } from "./phase-placeholder";
 import { buildFeed, describeChange, describeGroup, listNames, type FeedTerms } from "./feed-groups";
 import { displayPrincipal, longSourceLabel, shortSourceLabel, type SourceLabelPolicy } from "./source-labels";
 import { CHANGE_WORDS, connectionStatusSpec, sortValidation, STATUS, validationStatus } from "./status-words";
@@ -265,19 +263,6 @@ describe("status words", () => {
       ["success", "Applied"],
       ["destructive", "Failed"],
     ]);
-  });
-});
-
-describe("planned features", () => {
-  it("labels later-phase features Planned, with the phase only in the tooltip", () => {
-    const html = renderToStaticMarkup(createElement(PhaseBadge, { phase: 3 }));
-    expect(html).toContain(">Planned</span>");
-    expect(html).toContain('title="Planned for phase 3"');
-    expect(html).not.toContain("Phase 3");
-  });
-
-  it("says what the page will do, then that it isn't built yet", () => {
-    expect(phasePlaceholderText("An audit runs investigations.")).toEqual({ title: "An audit runs investigations.", body: "This part of the app isn't built yet." });
   });
 });
 

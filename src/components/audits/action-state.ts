@@ -6,7 +6,3 @@
 export type AuditActionResult<T = unknown> =
   | ({ ok: true } & T)
   | { ok: false; message: string; fieldErrors: Record<string, string>; code?: string; details?: Record<string, unknown> };
-
-export function actionMessage(r: AuditActionResult<unknown> | null): string | null {
-  return r && !r.ok ? r.message : null;
-}
