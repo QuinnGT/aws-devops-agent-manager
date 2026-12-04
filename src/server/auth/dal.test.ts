@@ -10,8 +10,9 @@ vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/server/db/client", () => ({ db: vi.fn() }));
 vi.mock("./better-auth", () => ({ auth: () => null }));
 
-function bypassOn(vars: Record<string, string> = {}) {
-  resetEnvForTests({ AUTH_DEV_BYPASS: "true", DAM_ALLOWED_ORIGINS: "http://127.0.0.1:3000,https://dam.example.com", ...vars } as NodeJS.ProcessEnv);
+function bypassOn() {
+  const vars: Record<string, string> = { AUTH_DEV_BYPASS: "true", DAM_ALLOWED_ORIGINS: "http://127.0.0.1:3000,https://dam.example.com" };
+  resetEnvForTests(vars as NodeJS.ProcessEnv);
 }
 
 afterEach(() => {
