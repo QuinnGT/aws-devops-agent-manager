@@ -16,6 +16,7 @@ import { AUDIT_TRAILERS, finalizeAuditHandler, prepareFinalizeAudit } from "./fi
 import { loadAuditReport } from "./loader";
 import { loadRecordInfo } from "./record";
 import { draftNarrativeHandler, draftNarrativeInput } from "./narrative";
+import { markFinalized } from "./store";
 
 /**
  * End to end against dam_w3_reports: an audit with accepted, rejected and
@@ -457,5 +458,26 @@ describe("finalize", () => {
     expect(await repo.head()).toBe(head);
     const [row] = await db().select().from(audits).where(eq(audits.id, auditId));
     expect(row).toMatchObject({ state: "finalized", finalizedCommit: head });
+  });
+
+  it("does not mark the audit saved when it changed after its files were read, and the next save commits again", async () => {
+    const head = (await repo.head())!;
+    const reopen = () => db().update(audits).set({ state: "reviewing", finalizedCommit: null, finalizedBy: null, finalizedAt: null }).where(eq(audits.id, auditId));
+    await reopen();
+    // A running audit (a rerun started during the save) is never marked saved.
+    await db().update(audits).set({ state: "running" }).where(eq(audits.id, auditId));
+    expect(await markFinalized(auditId, head, actor, new Date(), new Date())).toBe(false);
+    // A decision written after the check is not in the record, so the audit is not marked saved either.
+    await reopen();
+    const checkedAt = new Date(Date.now() - 60_000);
+    const [f] = await db().select().from(findings).where(and(eq(findings.auditId, auditId), eq(findings.state, "accepted"))).limit(1);
+    await db().update(findings).set({ reviewNote: "Changed after the check" }).where(eq(findings.id, f!.id));
+    expect(await markFinalized(auditId, head, actor, new Date(), checkedAt)).toBe(false);
+    // The earlier commit no longer matches (the note is in findings.json), so a save writes a new one.
+    const res = await finalizeAuditHandler({ spaceId: space.id, auditId }, testJobContext({ actor, spaceId: space.id }));
+    expect(res.resumed).toBe(false);
+    expect(res.commit).not.toBe(head);
+    const [row] = await db().select().from(audits).where(eq(audits.id, auditId));
+    expect(row).toMatchObject({ state: "finalized", finalizedCommit: res.commit });
   });
 });

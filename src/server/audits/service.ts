@@ -58,6 +58,13 @@ async function auditOrThrow(spaceId: string, auditId: string): Promise<AuditRow>
 
 type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
 
+/** Lock the audit row and refuse unless it is still a draft, so a start can't run between the check and the change. */
+async function lockDraft(tx: Tx, auditId: string): Promise<void> {
+  const [a] = await tx.select({ state: audits.state }).from(audits).where(eq(audits.id, auditId)).for("update");
+  if (!a) throw new AuditRequestError("not-found", "The audit no longer exists.");
+  if (!canEditSelection(a.state)) throw new AuditRequestError("state", auditStateReason("edit", a.state));
+}
+
 async function insertItems(tx: Tx | ReturnType<typeof db>, auditId: string, spaceId: string, items: SelectedItem[]): Promise<void> {
   for (let i = 0; i < items.length; i += 500) {
     await tx
@@ -230,7 +237,10 @@ export async function addAuditItems(actor: Actor, spaceId: string, auditId: stri
   }
   const fresh = asked.filter((a) => !byTask.has(a.taskId));
   assertWithinLimit(existing.length + fresh.length, max);
-  await insertItems(db(), audit.id, spaceId, fresh);
+  await db().transaction(async (tx) => {
+    await lockDraft(tx, audit.id);
+    await insertItems(tx, audit.id, spaceId, fresh);
+  });
   await recordAuditEvent({ actor, action: "audit.items.add", spaceId, targetType: "audit", targetId: audit.id, details: { added: fresh.length, taskIds: fresh.map((f) => f.taskId).slice(0, 200) } });
   return { added: fresh.length, items: existing.length + fresh.length };
 }
@@ -241,10 +251,13 @@ export async function removeAuditItems(actor: Actor, spaceId: string, auditId: s
   if (!canEditSelection(audit.state)) throw new AuditRequestError("state", auditStateReason("edit", audit.state));
   const ids = itemIds.filter((i) => /^[0-9a-f-]{36}$/i.test(i));
   if (!ids.length) return { removed: 0 };
-  const removed = await db()
-    .delete(auditItems)
-    .where(and(eq(auditItems.auditId, audit.id), inArray(auditItems.id, ids)))
-    .returning({ taskId: auditItems.taskId });
+  const removed = await db().transaction(async (tx) => {
+    await lockDraft(tx, audit.id);
+    return tx
+      .delete(auditItems)
+      .where(and(eq(auditItems.auditId, audit.id), inArray(auditItems.id, ids)))
+      .returning({ taskId: auditItems.taskId });
+  });
   await recordAuditEvent({ actor, action: "audit.items.remove", spaceId, targetType: "audit", targetId: audit.id, details: { removed: removed.length, taskIds: removed.map((r) => r.taskId).slice(0, 200) } });
   return { removed: removed.length };
 }
@@ -456,10 +469,20 @@ export async function rerunItem(actor: Actor, spaceId: string, auditId: string, 
       );
     }
   }
-  await db().transaction(async (tx) => {
-    await tx.update(auditItems).set({ state: "pending", stateReason: null }).where(eq(auditItems.id, item.id));
-    if (audit.state === "reviewing") await tx.update(audits).set({ state: "running" }).where(eq(audits.id, audit.id));
+  // Lock and recheck: a save of the record or a second rerun may have changed the audit since it was read.
+  const moved = await db().transaction(async (tx) => {
+    const [a] = await tx.select({ state: audits.state }).from(audits).where(eq(audits.id, audit.id)).for("update");
+    if (!a || (a.state !== "running" && a.state !== "reviewing")) return false;
+    const reset = await tx
+      .update(auditItems)
+      .set({ state: "pending", stateReason: null })
+      .where(and(eq(auditItems.id, item.id), eq(auditItems.state, item.state)))
+      .returning({ id: auditItems.id });
+    if (!reset.length) return false;
+    if (a.state === "reviewing") await tx.update(audits).set({ state: "running" }).where(eq(audits.id, audit.id));
+    return true;
   });
+  if (!moved) throw new AuditRequestError("state", "The audit or this investigation changed while the rerun was requested. Reload and try again.");
   const queued = await dispatchReviews(audit.id, actor, enqueueReview);
   await recordAuditEvent({
     actor,

@@ -24,10 +24,34 @@ import { acceptedFindings } from "./view";
  * Finalize: commit audit.json, findings.json and
  * report.md under historyLayout.auditDir in one commit with an Audit-Id
  * trailer, push, then mark the audit finalized with the commit. Worker only.
- * Allowed when every item is reviewed or skipped and no finding is still
- * proposed. A retried job finds its own commit by the trailer and finishes
- * instead of committing twice.
+ * Allowed when every item is reviewed, failed or skipped and no finding is
+ * still proposed. A retried job finds its own commit by the trailer and
+ * finishes instead of committing twice, as long as the audit has not changed
+ * since that commit.
  */
+
+/** The finalizedAt an earlier attempt wrote into audit.json, or null when the file is missing or unreadable. */
+function finalizedAtOf(auditJson: string | null): Date | null {
+  try {
+    const at = auditJson ? new Date((JSON.parse(auditJson) as { finalizedAt?: string }).finalizedAt ?? "") : null;
+    return at && !Number.isNaN(at.getTime()) ? at : null;
+  } catch {
+    return null;
+  }
+}
+
+/** True when the record files at `commit` are the ones `files` would write. */
+async function sameRecordFiles(repo: HistoryRepo, commit: string, dir: string, files: { auditJson: string; findingsJson: string; reportMd: string }): Promise<boolean> {
+  const pairs: [string, string][] = [
+    [AUDIT_FILES.auditJson, files.auditJson],
+    [AUDIT_FILES.findingsJson, files.findingsJson],
+    [AUDIT_FILES.reportMd, files.reportMd],
+  ];
+  for (const [name, content] of pairs) {
+    if ((await repo.show(commit, path.posix.join(dir, name))) !== content) return false;
+  }
+  return true;
+}
 
 export const AUDIT_TRAILERS = { auditId: "Audit-Id", profile: "Audit-Profile" } as const;
 export { AUDIT_FILES, auditDirFor };
@@ -166,20 +190,26 @@ async function finalizeAudit(input: FinalizeAuditInput, ctx: JobContext): Promis
     return { auditId: first.id, commit: first.finalizedCommit, dir, pushed: false, resumed: true };
   }
   await ctx.progress(0.05, "Checking the audit");
+  // markFinalized refuses the audit if an item or finding changes after this point.
+  const checkedAt = new Date();
   const rc = await loadReportContext(space, first.id, policy);
   if (!rc) throw new AuditReportError("Audit not found.", "not-found");
+  if (!rc.view.finalize.allowed) throw new AuditReportError(rc.view.finalize.problems[0]!, "not-ready", rc.view.finalize.problems);
 
-  // A commit from an earlier attempt that failed before the audit row was updated
+  // A commit from an earlier attempt that failed before the audit row was updated is reused only while
+  // its files still match the audit: a rerun or a decision since then needs a new commit.
   const prior = (await repo.log({ path: dir, maxCount: 50 })).find((c) => c.trailers[AUDIT_TRAILERS.auditId] === first.id);
+  // The commit date has whole seconds; audit.json keeps the exact time the files were built with.
+  const priorAt = prior ? finalizedAtOf(await repo.show(prior.hash, path.posix.join(dir, AUDIT_FILES.auditJson))) : null;
+  const priorFiles = prior && priorAt ? await buildFinalizeFiles(space, rc, ctx.actor, priorAt) : null;
   let commit: string;
   let at: Date;
   let resumed = false;
-  if (prior) {
+  if (prior && priorAt && priorFiles && (await sameRecordFiles(repo, prior.hash, dir, priorFiles))) {
     commit = prior.hash;
-    at = new Date(prior.date);
+    at = priorAt;
     resumed = true;
   } else {
-    if (!rc.view.finalize.allowed) throw new AuditReportError(rc.view.finalize.problems[0]!, "not-ready", rc.view.finalize.problems);
     at = new Date();
     await ctx.progress(0.3, "Writing audit.json, findings.json and report.md");
     const files = await buildFinalizeFiles(space, rc, ctx.actor, at);
@@ -215,12 +245,13 @@ async function finalizeAudit(input: FinalizeAuditInput, ctx: JobContext): Promis
     ctx.log("push failed after finalizing an audit", { error: pushError });
   }
 
-  const marked = await markFinalized(rc.audit.id, commit, ctx.actor, at);
+  const marked = await markFinalized(rc.audit.id, commit, ctx.actor, at, checkedAt);
   if (!marked) {
     const now = await getAuditInSpace(space.id, rc.audit.id);
-    if (now?.finalizedCommit && now.finalizedCommit !== commit) {
+    if (now?.state === "finalized" && now.finalizedCommit) {
       return { auditId: rc.audit.id, commit: now.finalizedCommit, dir, pushed, ...(pushError ? { pushError } : {}), resumed: true };
     }
+    throw new AuditReportError("The audit changed while its record was being saved, so it was not marked saved. Save the record again.", "conflict");
   }
   // The page shows where the record went and what was pushed from this event: no column keeps it.
   const files = recordFilesFromCommit(dir, await commitChanges(repo, commit, dir));
