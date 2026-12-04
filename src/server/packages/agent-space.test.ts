@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getAppPolicy } from "@/server/policy";
-import { validateAssetSet } from "@/server/validation/set";
+import { validateAssetSet } from "./validate-set";
 import { checkPackage } from "./check";
 import { packageToDesiredAssets } from "./desired";
 import { rankLayouts } from "./detect";

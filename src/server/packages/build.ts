@@ -1,5 +1,5 @@
 import { getAppPolicy } from "@/server/policy";
-import { validatePackage, type PackageValidation } from "@/server/validation/package";
+import { validatePackage, type PackageValidation } from "./validate-package";
 import { error, type ValidationResult } from "@/server/validation/types";
 import { sharedSections, type PackageLayout } from "./layout";
 import { comparePaths, fill, sortPaths } from "./paths";

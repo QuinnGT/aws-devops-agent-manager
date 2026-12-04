@@ -19,7 +19,7 @@ import { dbPlanStore } from "@/server/plans/store";
 import type { DraftRow, PlanActor, PlanState } from "@/server/plans/types";
 import { getAppPolicy, type Policy } from "@/server/policy";
 import { getSpaceById, type Space, toAwsConfig } from "@/server/spaces/queries";
-import { mainFileOf } from "@/server/validation/asset";
+import { mainFileOf } from "@/server/packages/validate-asset";
 import { resolvedSchema, type JsonSchema } from "@/server/validation/schemas";
 import { errorsOf, warningsOf, type ValidationResult } from "@/server/validation/types";
 import { editRulesFor, type EditRules, isManagedAsset } from "./rules";

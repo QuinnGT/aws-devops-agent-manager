@@ -9,7 +9,7 @@ import { loadJobStatus } from "@/server/jobs/status";
 import { assetLabel } from "@/server/history/display-name";
 import { getAppPolicy } from "@/server/policy";
 import { getSpaceById, type Space } from "@/server/spaces/queries";
-import { mainFileOf } from "@/server/validation/asset";
+import { mainFileOf } from "@/server/packages/validate-asset";
 import { errorsOf, warningsOf, type ValidationResult } from "@/server/validation/types";
 import { applyLabel, type PlanActions, REASONS } from "./actions";
 import { checkItems, type LiveReader, summarize, validationFailedCount } from "./check";

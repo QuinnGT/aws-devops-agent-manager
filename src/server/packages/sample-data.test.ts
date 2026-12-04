@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { validatePackage } from "@/server/validation/package";
-import { validateAssetSet } from "@/server/validation/set";
+import { validatePackage } from "./validate-package";
+import { validateAssetSet } from "./validate-set";
 import { buildRelease } from "./build";
 import { checkPackage } from "./check";
 import { packageToDesiredAssets } from "./desired";

@@ -1,8 +1,8 @@
-import { assetKeyOf, type DesiredAsset, type LiveAssetRef } from "@/server/packages/types";
+import { assetKeyOf, type DesiredAsset, type LiveAssetRef } from "./types";
 import type { AssetTypePolicy } from "@/server/policy/sections/asset-types";
-import { validateDraftAsset, type ValidationPolicy } from "./asset";
-import { computeIdentity, type IdentityLookup } from "./identity";
-import { error, warning, type ValidationResult } from "./types";
+import { validateDraftAsset, type ValidationPolicy } from "./validate-asset";
+import { computeIdentity, type IdentityLookup } from "@/server/validation/identity";
+import { error, warning, type ValidationResult } from "@/server/validation/types";
 
 /**
  * Validate a whole desired asset set against the space it will be applied to:

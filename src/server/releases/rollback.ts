@@ -16,7 +16,7 @@ import { createPlan as plansCreatePlan } from "@/server/plans";
 import type { CreatePlan, PlanItemInput, RollbackTarget } from "@/server/plans/contract";
 import { getAppPolicy, getPolicyForRepo, type Policy } from "@/server/policy";
 import { getSpaceById, type SpaceRow } from "@/server/spaces/queries";
-import { validateAssetSet } from "@/server/validation/set";
+import { validateAssetSet } from "@/server/packages/validate-set";
 import { error, hasErrors, type ValidationResult } from "@/server/validation/types";
 import { COMMIT_INPUT, RELEASES, shortCommit } from "./config";
 import { ReleaseError } from "./errors";

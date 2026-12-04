@@ -5,7 +5,7 @@ import { editRulesFor, editViolations } from "@/server/drafts/rules";
 import { assetKeyOf, type DesiredAsset } from "@/server/packages/types";
 import type { Policy } from "@/server/policy";
 import { writeModesFor } from "@/server/policy/sections/plans";
-import { mainFileOf, validateDraftAsset } from "@/server/validation/asset";
+import { mainFileOf, validateDraftAsset } from "@/server/packages/validate-asset";
 import { error, hasErrors, warning, type ValidationResult } from "@/server/validation/types";
 import { applyMetadataPatch, desiredContentHash, desiredFileBytes, desiredVersionContent, hashDesiredFiles, liveVersionContent, metadataPatch, snapshotContentHash } from "./content";
 import type { ItemChange, ItemConflict, WriteStep } from "./types";

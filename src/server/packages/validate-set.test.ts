@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { DesiredAsset, LiveAssetRef } from "@/server/packages/types";
+import type { DesiredAsset, LiveAssetRef } from "./types";
 import { getAppPolicy } from "@/server/policy";
 import { apiFixture } from "../../../test/helpers/fixtures";
-import { assetIdentity } from "./identity";
-import { validateAssetSet } from "./set";
-import type { ValidationResult } from "./types";
+import { assetIdentity } from "@/server/validation/identity";
+import { validateAssetSet } from "./validate-set";
+import type { ValidationResult } from "@/server/validation/types";
 
 const policy = getAppPolicy().policy;
 const live = apiFixture<{ items: LiveAssetRef[] }>("ListAssets.page1").response.items;

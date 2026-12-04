@@ -5,7 +5,7 @@ import type { DesiredAsset, LiveAssetRef } from "@/server/packages/types";
 import type { Policy } from "@/server/policy";
 import type { SpaceSettings } from "@/server/spaces/settings-schema";
 import type { LiveAsset } from "@/server/sync/reader";
-import { validateAssetSet } from "@/server/validation/set";
+import { validateAssetSet } from "@/server/packages/validate-set";
 import { errorsOf, warningsOf, type ValidationResult } from "@/server/validation/types";
 import { checkItem, distributeResults, liveMovedPast, type LiveState, uniqueResults, validationStatusOf } from "./decide";
 import { IdentityIndex, resolveRefsWith } from "./resolve";
