@@ -188,6 +188,11 @@ export class HistoryRepo {
         // and push use the same name.
         if (!(await repo.head())) {
           await repo.git.raw(["symbolic-ref", "HEAD", `refs/heads/${config.defaultBranch}`]);
+        } else if ((await repo.git.raw(["branch", "--show-current"])).trim() !== config.defaultBranch) {
+          // A non-empty remote whose default branch has another name: commits and push use the configured one.
+          const remoteRef = `origin/${config.defaultBranch}`;
+          const onRemote = (await repo.git.raw(["for-each-ref", "--format=%(objectname)", `refs/remotes/${remoteRef}`])).trim();
+          await repo.git.raw(["checkout", "-q", "-B", config.defaultBranch, ...(onRemote ? [remoteRef] : [])]);
         }
       } else {
         await repo.git.init(["-b", config.defaultBranch]);

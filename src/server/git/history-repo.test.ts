@@ -1,10 +1,11 @@
 import { mkdtempSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { simpleGit } from "simple-git";
 import { afterAll, describe, expect, it } from "vitest";
 import { resetEnvForTests } from "@/server/env";
-import { HistoryRepo } from "./history-repo";
+import { HistoryRepo, type HistoryRepoConfig } from "./history-repo";
 
 describe("HistoryRepo.open", () => {
   // These run real git processes (init, clone, commit, push); under a loaded machine
@@ -13,6 +14,41 @@ describe("HistoryRepo.open", () => {
   const root = mkdtempSync(path.join(tmpdir(), "dam-history-"));
   resetEnvForTests({ ...process.env, DAM_PROCESS: "worker", DAM_DATA_DIR: path.join(root, "data") });
   afterAll(() => resetEnvForTests());
+
+  const who = { name: "t", email: "t@example.com" };
+  const commitOpts = (message: string) => ({ message, author: who, committer: who, date: new Date("2026-11-11T00:00:00Z") });
+  const localConfig = (id: string, name: string, extra: Partial<HistoryRepoConfig> = {}): HistoryRepoConfig => ({
+    id,
+    name,
+    remoteUrl: null,
+    deployKeyFile: null,
+    defaultBranch: "main",
+    pushEnabled: false,
+    ...extra,
+  });
+
+  /** A bare remote whose default branch is `head`, with one commit on it and one more on each of `others`. */
+  async function remoteWithBranches(name: string, head: string, others: string[] = []): Promise<string> {
+    const remote = path.join(root, `${name}.git`);
+    await simpleGit().raw(["-c", `init.defaultBranch=${head}`, "init", "--bare", "-q", remote]);
+    const seed = path.join(root, `${name}-seed`);
+    await simpleGit().raw(["init", "-q", "-b", head, seed]);
+    const git = simpleGit(seed);
+    const commit = async (branch: string) => {
+      await writeFile(path.join(seed, `${branch}.txt`), `${branch}\n`);
+      await git.raw(["add", "."]);
+      await git.raw(["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", `seed ${branch}`]);
+      await git.raw(["push", "-q", remote, branch]);
+    };
+    await commit(head);
+    for (const branch of others) {
+      await git.raw(["checkout", "-q", "-b", branch]);
+      await commit(branch);
+    }
+    return remote;
+  }
+
+  const remoteHead = async (remote: string, ref: string) => (await simpleGit(remote).raw(["rev-parse", "--verify", "--quiet", ref]).catch(() => "")).trim();
 
   it("uses the configured branch when cloning an empty remote whose default is another name", async () => {
     const remote = path.join(root, "remote.git");
@@ -42,6 +78,29 @@ describe("HistoryRepo.open", () => {
     expect(await repo.unpushedCommitCount()).toBe(0);
   }, GIT_TIMEOUT_MS);
 
+  it("commits and pushes on the configured branch when the remote's default branch has another name", async () => {
+    const remote = await remoteWithBranches("master-remote", "master");
+    const repo = await HistoryRepo.open(localConfig("r3", "master-remote", { remoteUrl: remote, pushEnabled: true }));
+    expect((await simpleGit(repo.dir).raw(["symbolic-ref", "--short", "HEAD"])).trim()).toBe("main");
+    expect(await repo.readFile("master.txt")).toBe("master\n");
+
+    const commit = await repo.writeAndCommit([{ path: "a.txt", content: "a\n" }], commitOpts("first"));
+    expect(await repo.push()).toBe(true);
+    expect(await remoteHead(remote, "refs/heads/main")).toBe(commit);
+    expect(await repo.unpushedCommitCount()).toBe(0);
+  }, GIT_TIMEOUT_MS);
+
+  it("starts from the remote's copy of the configured branch when it exists next to another default", async () => {
+    const remote = await remoteWithBranches("two-branches", "master", ["main"]);
+    // Re-point the bare remote's HEAD at master, the way a hosting service's default branch is set.
+    await simpleGit(remote).raw(["symbolic-ref", "HEAD", "refs/heads/master"]);
+    const repo = await HistoryRepo.open(localConfig("r6", "two-branches", { remoteUrl: remote, pushEnabled: true }));
+    expect((await simpleGit(repo.dir).raw(["symbolic-ref", "--short", "HEAD"])).trim()).toBe("main");
+    expect(await repo.head()).toBe(await remoteHead(remote, "refs/heads/main"));
+    expect(await repo.readFile("main.txt")).toBe("main\n");
+    expect(await repo.unpushedCommitCount()).toBe(0);
+  }, GIT_TIMEOUT_MS);
+
   it("counts every commit as unpushed when the repository has no remote", async () => {
     const repo = await HistoryRepo.open({ id: "r2", name: "local-only", remoteUrl: null, deployKeyFile: null, defaultBranch: "main", pushEnabled: false });
     expect(await repo.unpushedCommitCount()).toBe(0);
@@ -55,4 +114,5 @@ describe("HistoryRepo.open", () => {
     }
     expect(await repo.unpushedCommitCount()).toBe(2);
   }, GIT_TIMEOUT_MS);
+
 });
