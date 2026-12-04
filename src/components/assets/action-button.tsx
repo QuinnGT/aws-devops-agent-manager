@@ -19,9 +19,6 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-/** Still imported under this name by assets/[assetId]/_components/versions-tab.tsx; use MessageResult. */
-export type ActionResult = MessageResult;
-
 /**
  * A button that runs a Server Action which redirects on success ("Edit as
  * draft", "Restore v23 as a plan"). A refusal shows next to the button with
