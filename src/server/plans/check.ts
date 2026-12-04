@@ -108,7 +108,11 @@ export async function checkItems(
     const id = targets[i]!.id;
     if (!id) return null;
     const asset = await deps.reader.getAsset(id);
-    if (!asset) return null;
+    if (!asset) {
+      // The index lists deletions only after the next reconcile: a name match to a deleted asset is a create.
+      if (targets[i]!.matched) targets[i] = { id: null, matched: false };
+      return null;
+    }
     const snap = await deps.reader.snapshot(asset, asset);
     return { assetId: asset.assetId, version: asset.version, updatedAt: asset.updatedAt, metadata: snap.metadata, files: snap.files };
   });

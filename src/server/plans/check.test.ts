@@ -124,6 +124,17 @@ describe("plan check", () => {
     expect((store.item(del.id).validation as { code: string }[]).map((r) => r.code)).toEqual(["delete.disabled"]);
   });
 
+  it("plans a create for a same-name match the live space no longer has (the index lists deletions late)", async () => {
+    const readded = desiredOf(fake, SMALL_SKILL, policy, (d) => delete d.assetId);
+    fake.remove(SMALL_SKILL);
+    const item = add({ assetType: "skill", assetKey: readded.key, desired: readded });
+    await runPlanCheck(planId, { runId }, deps);
+    const r = store.item(item.id);
+    expect(r).toMatchObject({ assetId: null, change: "create", conflict: null });
+    expect(r.desired?.assetId).toBeUndefined();
+    expect(r.note).toBeNull();
+  });
+
   it("does nothing when a newer check was requested, and records a read failure as the check error", async () => {
     add({ assetType: "agents_md", assetKey: "GENERIC", assetId: AGENTS_MD, desired: desiredOf(fake, AGENTS_MD, policy) });
     expect(await runPlanCheck(planId, { runId: randomUUID() }, deps)).toMatchObject({ status: "skipped" });
