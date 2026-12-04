@@ -601,6 +601,7 @@ export class HistoryRepo {
       const iso = opts.date.toISOString();
       const msgFile = path.join(this.dir, ".git", "DAM_COMMIT_MSG");
       await writeFile(msgFile, message);
+      const before = await this.head();
       await this.git
         .env({
           ...this.gitEnv(),
@@ -612,7 +613,10 @@ export class HistoryRepo {
           GIT_COMMITTER_DATE: iso,
         })
         .raw(["commit", "-q", ...(opts.allowEmpty ? ["--allow-empty"] : []), "-F", msgFile]);
-      return (await this.git.revparse(["HEAD"])).trim();
+      // simple-git treats a failed exit with empty stderr as success, so a hook that refuses silently looks like a commit.
+      const after = await this.head();
+      if (!after || after === before) throw new GitWriteError("git commit made no commit. A commit hook may have refused it without an error message.");
+      return after;
     });
   }
 

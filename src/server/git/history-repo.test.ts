@@ -5,7 +5,7 @@ import path from "node:path";
 import { simpleGit } from "simple-git";
 import { afterAll, describe, expect, it } from "vitest";
 import { resetEnvForTests } from "@/server/env";
-import { HistoryRepo, type HistoryRepoConfig } from "./history-repo";
+import { GitWriteError, HistoryRepo, type HistoryRepoConfig } from "./history-repo";
 
 describe("HistoryRepo.open", () => {
   // These run real git processes (init, clone, commit, push); under a loaded machine
@@ -163,6 +163,19 @@ describe("HistoryRepo.open", () => {
 
     const second = await repo.writeAndCommit([{ path: "two/b.txt", content: "b\n" }], commitOpts("second"));
     expect((await simpleGit(repo.dir).raw(["show", "--name-only", "--format=", second!])).trim()).toBe("two/b.txt");
+  }, GIT_TIMEOUT_MS);
+
+  it("fails when a hook refuses the commit without printing an error", async () => {
+    const repo = await HistoryRepo.open(localConfig("r8", "silent-hook"));
+    const base = await repo.writeAndCommit([{ path: "base.txt", content: "base\n" }], commitOpts("base"));
+    const hooks = path.join(repo.dir, ".git", "hooks");
+    await mkdir(hooks, { recursive: true });
+    await simpleGit({ baseDir: repo.dir, unsafe: { allowUnsafeHooksPath: true } }).raw(["config", "core.hooksPath", hooks]);
+    await writeFile(path.join(hooks, "pre-commit"), "#!/bin/sh\nexit 1\n");
+    await chmod(path.join(hooks, "pre-commit"), 0o755);
+
+    await expect(repo.writeAndCommit([{ path: "one/a.txt", content: "a\n" }], commitOpts("refused"))).rejects.toThrow(GitWriteError);
+    expect(await repo.head()).toBe(base);
   }, GIT_TIMEOUT_MS);
 
   it("reads file names with glob characters literally", async () => {
