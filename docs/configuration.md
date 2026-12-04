@@ -39,7 +39,7 @@ With no OIDC provider and no bypass, the app rejects every request.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `AUTH_DEV_BYPASS` | `false` | Signs in one local user on every request. The server refuses to start with it on unless it binds a loopback address, or `DAM_LOOPBACK_PUBLISH_ONLY` is `true`. The container stack turns it on and passes `AUTH_DEV_USER_EMAIL` and `AUTH_DEV_ROLE` from `.env`. Never use it on a shared host |
+| `AUTH_DEV_BYPASS` | `false` | Signs in one local user on every request. The server refuses to start with it on unless it binds a loopback address, or `DAM_LOOPBACK_PUBLISH_ONLY` is `true`. The container stack turns it on and passes `AUTH_DEV_USER_EMAIL` and `AUTH_DEV_ROLE` from `.env`. It signs in only requests addressed to `127.0.0.1`, `localhost` or `[::1]`, or to a host in `DAM_ALLOWED_ORIGINS`. Never use it on a shared host |
 | `AUTH_DEV_USER_EMAIL` | `local@localhost` | Email of the bypass user. The demo uses `alex@example.com` |
 | `AUTH_DEV_USER_NAME` | `Local user` | Display name of the bypass user |
 | `AUTH_DEV_ROLE` | `admin` | Role of the bypass user: `viewer`, `editor`, `publisher` or `admin` |
