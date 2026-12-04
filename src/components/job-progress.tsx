@@ -4,6 +4,7 @@ import { CircleX, Clock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Progress } from "@/components/ui/progress";
 import { JOB_STATUS_WORDS, type JobRunStatus, WORKER_WAIT_TEXT } from "@/server/jobs/words";
+import { readJobResponse } from "./job-poll";
 
 export interface JobStatus {
   status: JobRunStatus;
@@ -23,7 +24,8 @@ const FINISHED: readonly JobRunStatus[] = ["succeeded", "failed", "cancelled"];
 /**
  * Polls /api/jobs/<runId> every `intervalMs` until the job finishes, then
  * calls `onDone` once. `onChange` sees every new status (state or waiting
- * changed). Null runId: no polling.
+ * changed). When the route refuses (see readJobResponse), polling stops with
+ * a failed status. Null runId: no polling.
  */
 export function useJobStatus(
   runId: string | null | undefined,
@@ -42,10 +44,9 @@ export function useJobStatus(
     let last: JobStatus | null = null;
     const tick = async () => {
       const res = await fetch(`/api/jobs/${runId}`, { cache: "no-store" }).catch(() => null);
+      const body = await readJobResponse(res);
       if (stop) return;
-      if (res?.ok) {
-        const body = (await res.json()) as JobStatus;
-        if (stop) return;
+      if (body) {
         setS({ runId, status: body });
         if (!last || last.status !== body.status || Boolean(last.waitingForWorker) !== Boolean(body.waitingForWorker)) {
           handlers.current.onChange?.(body, last);
