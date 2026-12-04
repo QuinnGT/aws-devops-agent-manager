@@ -50,7 +50,6 @@ import { validateOutput } from "./validate";
 export { checkCitations } from "./citations";
 export { recordText } from "./records";
 export { reviewSettings } from "./settings";
-export { parseLooseJson } from "./text";
 
 export interface ReviewDeps {
   /** A language model to use instead of Bedrock (tests) */
