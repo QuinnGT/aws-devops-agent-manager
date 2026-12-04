@@ -25,7 +25,7 @@ import { listAssetCommits, openSpaceHistoryRepo, readCommittedAsset, readNotes, 
  */
 
 function policyFor(repo: SpaceRepo): Policy {
-  return getPolicyForRepo(repo.ok ? repo.repo.dir : null, repo.ok ? repo.layout.policyDir : undefined).policy;
+  return getPolicyForRepo(repo.ok ? repo.repo.dir : null).policy;
 }
 
 export interface NoteView {

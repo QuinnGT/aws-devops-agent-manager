@@ -41,7 +41,7 @@ Two limits to know:
 - Permissions come from the app's policy folder and overlays only. A `roles.yaml` in a history repository changes nothing, so a repository cannot grant itself access.
 - The app reads the working copy and never pulls from the remote into it. A change to `policy/` that you push from another clone does not reach the app unless you also change the working copy.
 
-The app reads the app layers once, at start. After you change a file in `DAM_POLICY_DIR` or an overlay folder, restart the web server and the worker. A repository's `policy/` folder is read from its working copy each time it is needed, so a change there applies without a restart.
+The app reads the app layers once, at start. After you change a file in `DAM_POLICY_DIR` or an overlay folder, restart the web server and the worker. A repository's `policy/` folder is read from its working copy each time it is needed, so a change there applies without a restart. A repository without a `policy/` folder uses the app layers as loaded at start.
 
 ## Write an overlay
 
