@@ -127,13 +127,6 @@ export async function loadAssetDiff(space: SpaceRow, assetId: string, fromCommit
   };
 }
 
-/** The recorded version before `commit` in the asset's history (for "compare with previous"). */
-export function previousRecorded(entries: readonly HistoryEntry[], commit: string): string | null {
-  const recorded = entries.filter((e) => e.inGit && e.commit);
-  const i = recorded.findIndex((e) => e.commitHash === commit);
-  return i >= 0 ? (recorded[i + 1]?.commitHash ?? null) : null;
-}
-
 // ---------- space timeline ----------
 
 export interface TimelineEntry extends TimelineRow {
