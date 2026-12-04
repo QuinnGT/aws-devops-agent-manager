@@ -64,6 +64,13 @@
       "when": 1795119639851,
       "tag": "0008_revision_to_address",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796414950118,
+      "tag": "0009_drop_policies_table",
+      "breakpoints": true
     }
   ]
 }
