@@ -164,6 +164,18 @@ The UI follows [`design-system/devops-agent-manager/MASTER.md`](../design-system
 
 Each server module in `src/server/<module>/` has a `README.md` where the module is not obvious from its names.
 
+## Page check
+
+`pnpm page-check <URL>` opens the pages of a running app in Chrome and fails if one breaks: an error status, an uncaught exception, a console error, a failed request to the app, a loading state that does not end within 15 seconds, or an error page. It follows links and does nothing else. It opens each route once per tab, so a large space costs about 60 pages, and it lists the routes no link reached. CI runs it on the container image's demo stack, so a dependency update that builds but breaks a page at run time fails the pull request.
+
+Run it on a seeded database, served the same way as for screenshots (below), or on `./scripts/stack.sh demo`:
+
+```sh
+pnpm page-check http://127.0.0.1:3001
+```
+
+Like the screenshots, it drives your installed Google Chrome, or `CHROME_PATH`.
+
 ## Screenshots
 
 `pnpm screenshots` captures the images in `docs/images/` from a running app that holds the sample data. Capture from a production build, because the development server shows an overlay.

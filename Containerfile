@@ -24,9 +24,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends tini
 
 # The runtime is Amazon Linux 2023 minimal (glibc, so the native addons built above load), not Debian 13, which still
 # had 438 open CVEs with no fix. Only node, git, ssh and the user tools are installed; no npm, corepack or yarn.
-# Pinned by digest; `microdnf upgrade` picks up fixes published after it.
+# Pinned by digest. Each AL2023 image is locked to the release it was built from, so a plain `microdnf upgrade`
+# finds nothing to do; `--releasever=latest` moves it to the newest release and picks up the fixes published since.
+# The install after it then uses that release too. CI scans the result (the `container` job in .github/workflows/ci.yml).
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023-minimal@sha256:75a2d4226d9b98c914d7eed878a03bef4f365ad548be5d28d464ccba504cec79 AS runtime
-RUN microdnf -y upgrade --refresh && microdnf -y install --setopt=install_weak_deps=0 nodejs24 git-core openssh-clients shadow-utils \
+RUN microdnf -y --releasever=latest upgrade --refresh && microdnf -y install --setopt=install_weak_deps=0 nodejs24 git-core openssh-clients shadow-utils \
   && microdnf clean all \
   && groupadd -g 10001 app && useradd --create-home --uid 10001 --gid 10001 app \
   && mkdir -p /data && chown app:app /data

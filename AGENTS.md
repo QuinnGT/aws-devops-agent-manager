@@ -22,7 +22,7 @@ Say why in the pull request when you add a dependency. Edit `package.json`, run 
 
 - `pnpm typecheck` (runs `next typegen` first), `pnpm lint`, `pnpm test` (unit), `pnpm test:int` (integration, needs `TEST_DATABASE_URL`), `pnpm build`.
 - All four of typecheck, lint, unit tests and build must pass before you finish.
-- `CONTRIBUTING.md` describes the contribution process. CI (`.github/workflows/ci.yml`) runs the same four checks, plus the integration tests, `pnpm demo:seed` on a fresh database, a container build and a secret scan.
+- `CONTRIBUTING.md` describes the contribution process. CI (`.github/workflows/ci.yml`) runs the same four checks, plus the integration tests, `pnpm demo:seed` on a fresh database, a container image check (build, demo stack, `pnpm page-check` in Chrome, CVE scan) and a secret scan.
 - `pnpm demo:seed` fills one database with the sample space so you can click through every page without AWS (see `README.md`).
 
 ## Rendering

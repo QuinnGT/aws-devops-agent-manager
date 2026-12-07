@@ -4,6 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Weekly on main, so a CVE published against the image's packages fails a run even in a week with no change.
+  # Dependabot opens its weekly pull requests on Mondays too.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -113,21 +118,79 @@ jobs:
           DATABASE_URL: postgres://dam:ci-only-throwaway@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/dam_ci_demo
           DAM_DATA_DIR: ${{ runner.temp }}/dam-demo-data
 
+  # Builds the image, runs it as the demo stack, opens its pages in Chrome and scans it for CVEs.
+  # The other jobs test the code; this one tests what ships, so a dependency or base image update that
+  # builds but breaks at run time, or brings a fixable CVE, fails here.
   container:
-    name: Container image build
+    name: Container image build, run and scan
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      DAM_IMAGE: devops-agent-manager:ci
+      DAM_DEMO_PORT: "3001"
+      DAM_DEMO_POSTGRES_PASSWORD: ci-only-throwaway
+      # Official image, pinned by digest. Not aquasecurity/trivy-action, whose tags were hijacked in March 2026
+      # (GHSA-69fq-xp46-6x23). Update the tag and digest together.
+      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      # No build cache: a cached runtime layer would keep last week's OS packages and hide new fixes.
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: Containerfile
           push: false
-          tags: devops-agent-manager:ci
+          load: true
+          tags: ${{ env.DAM_IMAGE }}
+
+      # The demo stack from compose.demo.yaml: Postgres, the seed, the web app on 127.0.0.1 only, the worker.
+      # `up` waits for the seed to finish and fails if it does not.
+      - name: Start the demo stack
+        id: stack
+        run: docker compose -p dam-ci -f compose.demo.yaml up -d --no-build
+      - name: Wait for the web app and the worker
+        run: |
+          for i in $(seq 1 60); do
+            curl -fs -o /dev/null "http://127.0.0.1:$DAM_DEMO_PORT/spaces" && break
+            [ "$i" = 60 ] && { echo "The web app did not answer within 120 s"; exit 1; }
+            sleep 2
+          done
+          for i in $(seq 1 30); do
+            docker compose -p dam-ci -f compose.demo.yaml logs worker | grep -q "\[worker\] started" && exit 0
+            sleep 2
+          done
+          echo "The worker did not start within 60 s"
+          exit 1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Opens every page route of the seeded space in the runner's Google Chrome; see scripts/page-check.mjs.
+      - name: Open the pages in Chrome
+        run: pnpm page-check "http://127.0.0.1:$DAM_DEMO_PORT"
+      - name: Show the stack logs
+        if: ${{ failure() && steps.stack.outcome != 'skipped' }}
+        run: docker compose -p dam-ci -f compose.demo.yaml logs --no-color --timestamps
+
+      # The scan runs even when the page check failed. The first run lists every finding, fixed or not;
+      # the second fails the job on any finding that has a fix, whatever its severity.
+      - name: List the image's CVEs
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          docker save -o "$RUNNER_TEMP/image.tar" "$DAM_IMAGE"
+          docker run --rm -v "$RUNNER_TEMP:/scan" "$TRIVY_IMAGE" image --cache-dir /scan/trivy-cache \
+            --input /scan/image.tar --scanners vuln --no-progress
+      - name: Fail on a CVE that has a fix
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          docker run --rm -v "$RUNNER_TEMP:/scan" "$TRIVY_IMAGE" image --cache-dir /scan/trivy-cache --skip-db-update
+          --input /scan/image.tar --scanners vuln --ignore-unfixed --exit-code 1 --no-progress --quiet
 
   secrets:
     name: Secret scan

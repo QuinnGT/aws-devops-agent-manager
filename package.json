@@ -22,7 +22,8 @@
     "db:dev:down": "podman compose -f compose.dev.yaml down",
     "stack": "scripts/stack.sh",
     "demo:seed": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --tsconfig tsconfig.json scripts/demo-seed/all.ts",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "page-check": "node scripts/page-check.mjs"
   },
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "5.0.154",
