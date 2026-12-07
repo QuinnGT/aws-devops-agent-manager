@@ -23,7 +23,7 @@ import { errorsOf } from "@/server/validation/types";
 import type { IndexedLiveAsset, LiveReader } from "./check";
 import { clientTokenFor } from "./client-token";
 import { applyMetadataPatch, desiredContentHash, desiredFileBytes, hashDesiredFiles, metadataPatch, snapshotContentHash } from "./content";
-import { applyOrder, IdentityIndex, resolveRefs } from "./resolve";
+import { applyOrder, IdentityIndex, resolveRefsWith } from "./resolve";
 import type { ItemPatch, PlanStore } from "./store";
 import type { ApplyRunItem, ItemConflict, ItemProgress, ItemVerification, PlanItemRow, WriteState, WriteStep } from "./types";
 
@@ -304,7 +304,7 @@ class ItemApplier {
 
   private resolved(item: PlanItemRow): { desired: DesiredAsset; unresolved: string[] } {
     const d = item.desired!;
-    const r = resolveRefs(this.deps.policy, d, this.index);
+    const r = resolveRefsWith(this.deps.policy, d, this.index);
     return { desired: { ...d, metadata: r.metadata }, unresolved: r.unresolved };
   }
 

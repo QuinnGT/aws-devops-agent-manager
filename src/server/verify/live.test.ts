@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getAppPolicy } from "@/server/policy";
 import { comparableFromIndex, comparableFromManifest, diffManifests, type IndexRowLike } from "@/server/releases/diff";
 import type { ManifestAsset } from "@/server/releases/manifest";
-import type { ChangeRowLike } from "@/server/releases/views";
+import type { ChangeRowLike } from "@/server/releases/view";
 import { compareLive, liveOutcomeOf } from "./live";
 
 const policy = getAppPolicy().policy;

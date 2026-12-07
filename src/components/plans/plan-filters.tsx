@@ -2,7 +2,8 @@
 
 import { ChevronDown, ListFilter, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useTransition } from "react";
+import { useDebouncedText } from "@/components/common/use-debounced-text";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -17,23 +18,10 @@ export function PlanFilters({ value }: { value: PlanListParams }) {
   const router = useRouter();
   const pathname = usePathname();
   const [, startTransition] = useTransition();
-  const [q, setQ] = useState(value.q);
-  const lastPushed = useRef(value.q);
+  const replace = (next: PlanListParams) => startTransition(() => router.replace(`${pathname}${planListQuery(next)}`, { scroll: false }));
+  const title = useDebouncedText(value.q, (q) => replace({ ...value, q, show: 0 }));
 
-  const go = (patch: Partial<PlanListParams>) => {
-    const next = { ...value, q: lastPushed.current, show: 0, ...patch };
-    startTransition(() => router.replace(`${pathname}${planListQuery(next)}`, { scroll: false }));
-  };
-
-  // Title filter: update the URL 300 ms after the last keystroke.
-  useEffect(() => {
-    if (q === lastPushed.current) return;
-    const t = setTimeout(() => {
-      lastPushed.current = q.trim();
-      startTransition(() => router.replace(`${pathname}${planListQuery({ ...value, q: q.trim(), show: 0 })}`, { scroll: false }));
-    }, 300);
-    return () => clearTimeout(t);
-  }, [q, pathname, router, value]);
+  const go = (patch: Partial<PlanListParams>) => replace({ ...value, q: title.committed(), show: 0, ...patch });
 
   const statusLabel = STATUS_OPTIONS.find((o) => o.value === value.status)?.label ?? "Open";
   const originLabel = ORIGIN_OPTIONS.find((o) => o.value === value.origin)?.label ?? "All";
@@ -82,7 +70,7 @@ export function PlanFilters({ value }: { value: PlanListParams }) {
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
-        <InputGroupInput type="search" aria-label="Filter by plan title" placeholder="Filter by plan title" value={q} onChange={(e) => setQ(e.target.value)} />
+        <InputGroupInput type="search" aria-label="Filter by plan title" placeholder="Filter by plan title" value={title.text} onChange={(e) => title.setText(e.target.value)} />
       </InputGroup>
     </div>
   );

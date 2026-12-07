@@ -57,20 +57,38 @@ function readSection(dir: string, file: string): { raw: string; data: unknown } 
   return { raw, data: parseYaml(raw) ?? {} };
 }
 
-/** Load and validate policy from one or more directories (later ones win). */
-export function loadPolicyFromDirs(dirs: string[]): LoadedPolicy {
+/** What getAppPolicy keeps so a repository's files can be merged over the app layers without reading them again. */
+interface AppLayers extends LoadedPolicy {
+  /** Merged section data before validation */
+  raw: Partial<Record<keyof Policy, unknown>>;
+}
+
+/**
+ * Merge the section files of `dirs` over `base` (the app layers) and validate.
+ * A section the new directories do not touch keeps the already validated value.
+ */
+function load(dirs: string[], base?: AppLayers): AppLayers {
   const hash = createHash("sha256");
+  if (base) hash.update(base.digest);
   const issues: PolicyError["issues"] = [];
+  const raw: AppLayers["raw"] = {};
   const out: Partial<Record<keyof Policy, unknown>> = {};
   const existing = dirs.filter((d) => existsSync(d));
 
   for (const [key, section] of Object.entries(policySections) as [keyof Policy, (typeof policySections)[keyof Policy]][]) {
-    let merged: unknown = {};
+    let merged: unknown = base ? base.raw[key] : {};
+    let touched = !base;
     for (const dir of existing) {
       const s = readSection(dir, section.file);
       if (!s) continue;
       hash.update(`${dir}/${section.file}\0${s.raw}\0`);
       merged = deepMerge(merged, s.data);
+      touched = true;
+    }
+    raw[key] = merged;
+    if (!touched) {
+      out[key] = base!.policy[key];
+      continue;
     }
     const parsed = section.schema.safeParse(merged);
     if (!parsed.success) {
@@ -85,7 +103,13 @@ export function loadPolicyFromDirs(dirs: string[]): LoadedPolicy {
   if (issues.length) {
     throw new PolicyError(`Policy rejected: ${issues.length} problem(s)`, issues);
   }
-  return { policy: out as Policy, digest: hash.digest("hex"), dirs: existing };
+  return { policy: out as Policy, digest: hash.digest("hex"), dirs: [...(base?.dirs ?? []), ...existing], raw };
+}
+
+/** Load and validate policy from one or more directories (later ones win). */
+export function loadPolicyFromDirs(dirs: string[]): LoadedPolicy {
+  const { policy, digest, dirs: read } = load(dirs);
+  return { policy, digest, dirs: read };
 }
 
 /** Read a text file that belongs to policy (templates, prompts), searching later dirs first. */
@@ -98,12 +122,12 @@ export function readPolicyFile(dirs: string[], relPath: string): string | null {
   return null;
 }
 
-let appPolicy: LoadedPolicy | undefined;
+let appPolicy: AppLayers | undefined;
 const warnedMissing = new Set<string>();
 
 /**
  * The default directory and the configured overlay directories, lowest
- * precedence first. A missing overlay is skipped by loadPolicyFromDirs; each
+ * precedence first. A missing overlay is skipped by load(); each
  * one is reported once per process so a typo in the setting is visible.
  */
 function baseDirs(): string[] {
@@ -116,31 +140,31 @@ function baseDirs(): string[] {
   return [policyDir, ...policyOverlayDirs];
 }
 
-/** Defaults from DAM_POLICY_DIR with the DAM_POLICY_OVERLAY_DIRS directories merged over them. Cached per process. */
-export function getAppPolicy(): LoadedPolicy {
-  appPolicy ??= loadPolicyFromDirs(baseDirs());
+function appLayers(): AppLayers {
+  appPolicy ??= load(baseDirs());
   return appPolicy;
 }
 
-const overlayCache = new Map<string, LoadedPolicy>();
+/** Defaults from DAM_POLICY_DIR with the DAM_POLICY_OVERLAY_DIRS directories merged over them. Read once per process. */
+export function getAppPolicy(): LoadedPolicy {
+  return appLayers();
+}
 
 /**
  * Policy for a history repository: the app policy (defaults and overlay
- * directories) overlaid with the repository's policy/ directory at its working
- * copy. Pass the working copy path.
+ * directories, as loaded at start) overlaid with the repository's policy/
+ * directory at its working copy, which is read on each call. A repository
+ * without one gets the app policy itself. Pass the working copy path.
  */
-export function getPolicyForRepo(workingDir: string | null | undefined, policySubdir = "policy"): LoadedPolicy {
-  if (!workingDir) return getAppPolicy();
-  const dirs = [...baseDirs(), path.join(/*turbopackIgnore: true*/ workingDir, policySubdir)];
-  const loaded = loadPolicyFromDirs(dirs);
-  const cached = overlayCache.get(loaded.digest);
-  if (cached) return cached;
-  overlayCache.set(loaded.digest, loaded);
-  return loaded;
+export function getPolicyForRepo(workingDir: string | null | undefined): LoadedPolicy {
+  const app = appLayers();
+  const repoDir = workingDir ? path.join(/*turbopackIgnore: true*/ workingDir, "policy") : null;
+  if (!repoDir || !existsSync(repoDir)) return app;
+  const { policy, digest, dirs } = load([repoDir], app);
+  return { policy, digest, dirs };
 }
 
 export function resetPolicyCacheForTests(): void {
   appPolicy = undefined;
-  overlayCache.clear();
   warnedMissing.clear();
 }

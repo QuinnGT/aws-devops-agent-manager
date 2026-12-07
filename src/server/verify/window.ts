@@ -1,5 +1,5 @@
 import type { ManifestAsset } from "@/server/releases/manifest";
-import { releaseAnchor } from "@/server/releases/views";
+import { releaseAnchor } from "@/server/releases/view";
 import type { VerifyPolicy } from "@/server/policy/sections/verify";
 
 /**

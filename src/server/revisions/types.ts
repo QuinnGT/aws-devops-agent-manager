@@ -1,4 +1,4 @@
-import type { PackageValidationSummary } from "@/server/validation/package";
+import type { PackageValidationSummary } from "@/server/packages/validate-package";
 import type { ValidationResult } from "@/server/validation/types";
 
 /**

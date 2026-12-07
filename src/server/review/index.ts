@@ -18,6 +18,7 @@ import { checkCitations } from "./citations";
 import { runChatReview } from "./chat";
 import { prepareReview, ReviewSetupError, type PreparedReview } from "./prompt";
 import { reviewSettings, type ReviewSettings } from "./settings";
+import { parseLooseJson, safeErrorMessage } from "./text";
 import { reviewTools } from "./tools";
 import { validateOutput } from "./validate";
 
@@ -57,22 +58,6 @@ export interface ReviewDeps {
   client?: DevOpsAgentClient;
 }
 
-const MAX_ERROR_CHARS = 600;
-
-/** A readable error message with anything that looks like a credential removed. */
-export function safeErrorMessage(e: unknown): string {
-  const name = e instanceof Error ? e.name : "Error";
-  const raw = e instanceof Error ? e.message : String(e);
-  const cleaned = raw
-    .replace(/\b(?:AKIA|ASIA|AROA|AIDA)[A-Z0-9]{12,}\b/g, "[redacted]")
-    .replace(/(secret|token|signature|credential|authorization)(["'\s:=]+)[^\s"',;]+/gi, "$1$2[redacted]")
-    .replace(/[A-Za-z0-9+/=_-]{60,}/g, "[redacted]")
-    .replace(/\s+/g, " ")
-    .trim();
-  const text = name && name !== "Error" && !cleaned.startsWith(name) ? `${name}: ${cleaned}` : cleaned;
-  return text.length > MAX_ERROR_CHARS ? `${text.slice(0, MAX_ERROR_CHARS)}…` : text;
-}
-
 function isTimeout(e: unknown): boolean {
   for (let c: unknown = e, i = 0; c && i < 4; c = (c as { cause?: unknown }).cause, i++) {
     if (c instanceof Error || (typeof c === "object" && c !== null && "name" in c)) {
@@ -89,26 +74,6 @@ function isAbort(e: unknown): boolean {
 /** The model asked for a tool on the tool-free last step (the SDK's ToolChoiceViolationError, not exported by name). */
 function isToolChoiceViolation(e: unknown): boolean {
   return !!e && typeof e === "object" && (e as { name?: unknown }).name === "AI_ToolChoiceViolationError";
-}
-
-/** JSON from a final answer that the SDK could not parse: tolerates a markdown fence or text around one object. */
-export function parseLooseJson(text: string | undefined): unknown {
-  if (!text) return null;
-  const candidates = [text.trim()];
-  const fence = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
-  if (fence?.[1]) candidates.push(fence[1].trim());
-  const first = text.indexOf("{");
-  const last = text.lastIndexOf("}");
-  if (first >= 0 && last > first) candidates.push(text.slice(first, last + 1));
-  for (const c of candidates) {
-    try {
-      const v: unknown = JSON.parse(c);
-      if (v && typeof v === "object") return v;
-    } catch {
-      // try the next candidate
-    }
-  }
-  return null;
 }
 
 function toolOutputText(output: unknown): string {

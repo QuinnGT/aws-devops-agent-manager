@@ -34,4 +34,4 @@ export const auditReviewItemJob = defineJob({
 
 export { enqueueReview };
 
-export const jobs: JobDefinition[] = [auditRunJob, auditReviewItemJob] as unknown as JobDefinition[];
+export const jobs: JobDefinition[] = [auditRunJob, auditReviewItemJob];

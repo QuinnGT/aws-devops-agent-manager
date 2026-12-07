@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import type { DesiredAsset, DesiredFile } from "@/server/packages/types";
+import type { DesiredAsset, DesiredFile } from "./types";
 import { getAppPolicy, type Policy } from "@/server/policy";
-import { validateDraftAsset } from "./asset";
-import type { ValidationResult } from "./types";
+import { validateDraftAsset } from "./validate-asset";
+import type { ValidationResult } from "@/server/validation/types";
 
 const policy = getAppPolicy().policy;
 const md = (path: string, content: string): DesiredFile => ({ path, encoding: "utf8", content });

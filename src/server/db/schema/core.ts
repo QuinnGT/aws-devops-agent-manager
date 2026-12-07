@@ -121,14 +121,3 @@ export const jobRuns = pgTable(
   },
   (t) => [index("job_runs_space_idx").on(t.spaceId, t.createdAt), index("job_runs_queue_idx").on(t.queue, t.status)],
 );
-
-/** Loaded policy versions. */
-export const policies = pgTable("policies", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  source: text("source", { enum: ["app", "history"] }).notNull(),
-  historyRepoId: uuid("history_repo_id").references(() => historyRepos.id),
-  commit: text("commit"),
-  digest: text("digest").notNull(),
-  content: jsonb("content").notNull(),
-  loadedAt: timestamp("loaded_at", { withTimezone: true }).notNull().defaultNow(),
-});

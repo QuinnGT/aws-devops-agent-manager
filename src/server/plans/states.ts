@@ -27,7 +27,6 @@ export const PLAN_STATE_BADGES: Record<PlanState, Badge & { meaning: string }> =
 
 /** States in which a plan is still open (not applying, not finished). */
 export const OPEN_STATES: readonly PlanState[] = ["checking", "ready", "waiting", "approved"];
-export const TERMINAL_STATES: readonly PlanState[] = ["applied", "failed", "discarded"];
 
 /** The state a plan returns to after a check: approval fields decide it. */
 export function stateAfterCheck(p: { approvalRequestedAt: Date | null; approvedAt: Date | null }): PlanState {

@@ -10,4 +10,4 @@ export const connectionTestJob = defineJob({
 });
 
 /** Jobs for the spaces module. Register each job with defineJob and list it here. */
-export const jobs: JobDefinition[] = [connectionTestJob as unknown as JobDefinition];
+export const jobs: JobDefinition[] = [connectionTestJob];

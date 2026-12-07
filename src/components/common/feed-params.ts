@@ -26,8 +26,6 @@ export interface FeedFilterState {
   q: string;
 }
 
-export const FEED_PARAM_KEYS = ["source", "type", "range", "q"] as const;
-
 type Params = Record<string, string | string[] | undefined>;
 
 function first(v: string | string[] | undefined): string {

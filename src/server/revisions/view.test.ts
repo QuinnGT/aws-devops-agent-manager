@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getLayout } from "@/server/packages/layout";
 import { getAppPolicy } from "@/server/policy";
-import { auditHref, capDiffLines, citedRecords, diffTotals, errorsByFile, fileDiffOf, findingHref, fullTitle, isGeneratedFile, notAcceptedReason, packageFolders, rebuiltLine, resultFile, sourceAuditsOf, splitBuiltFiles, toAddressViews } from "./views";
+import { auditHref, capDiffLines, citedRecords, diffTotals, errorsByFile, fileDiffOf, findingHref, fullTitle, isGeneratedFile, notAcceptedReason, packageFolders, rebuiltLine, resultFile, sourceAuditsOf, splitBuiltFiles, toAddressViews } from "./view";
 
 const policy = getAppPolicy().policy;
 const v23 = getLayout(policy, "instruction-folders-shared");

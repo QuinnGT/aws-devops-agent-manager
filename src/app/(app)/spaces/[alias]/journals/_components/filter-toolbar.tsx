@@ -2,7 +2,8 @@
 
 import { Calendar, ChevronDown, ListFilter, Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
+import { useDebouncedText } from "@/components/common/use-debounced-text";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -161,8 +162,6 @@ export function FilterToolbar({
   const pathname = usePathname();
   const params = useSearchParams();
   const [, startTransition] = useTransition();
-  const [q, setQ] = useState(search.value);
-  const lastPushed = useRef(search.value);
 
   const go = (next: URLSearchParams) => {
     next.delete("page");
@@ -179,18 +178,12 @@ export function FilterToolbar({
   };
 
   // Text filter: update the URL 300 ms after the last keystroke.
-  useEffect(() => {
-    if (q === lastPushed.current) return;
-    const t = setTimeout(() => {
-      lastPushed.current = q;
-      const next = new URLSearchParams(window.location.search);
-      if (q.trim()) next.set("q", q.trim());
-      else next.delete("q");
-      go(next);
-    }, 300);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q]);
+  const text = useDebouncedText(search.value, (q) => {
+    const next = new URLSearchParams(window.location.search);
+    if (q) next.set("q", q);
+    else next.delete("q");
+    go(next);
+  });
 
   const filtered = menus.some((m) => m.selected.length) || !!dates?.from || !!dates?.to || !!search.value;
 
@@ -204,7 +197,7 @@ export function FilterToolbar({
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
-        <InputGroupInput type="search" aria-label={search.label} placeholder={search.label} value={q} onChange={(e) => setQ(e.target.value)} />
+        <InputGroupInput type="search" aria-label={search.label} placeholder={search.label} value={text.text} onChange={(e) => text.setText(e.target.value)} />
       </InputGroup>
       {filtered ? (
         <Button
@@ -214,8 +207,7 @@ export function FilterToolbar({
             const next = new URLSearchParams(params.toString());
             for (const m of menus) next.delete(m.param);
             for (const k of ["from", "to", "q"]) next.delete(k);
-            lastPushed.current = "";
-            setQ("");
+            text.reset();
             go(next);
           }}
         >

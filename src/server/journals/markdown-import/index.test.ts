@@ -246,6 +246,15 @@ describe("parseJournalMarkdown, errors and options", () => {
     expect(p.warnings).toContain("The document header did not match the format's header pattern");
   });
 
+  it("trims a long run of whitespace inside a record in linear time", () => {
+    // A record body of "a", 200,000 spaces and "b" took minutes with /\s+$/ (quadratic backtracking).
+    const text = `## Record: message\n**Created:** 2026-10-12 18:00:00+00:00\n\na${" ".repeat(200_000)}b   \n\n`;
+    const started = performance.now();
+    const p = parseJournalMarkdown(text, policy(), { sourceSha256: sha(text), fileName: "x.md" });
+    expect(performance.now() - started).toBeLessThan(500);
+    expect(p.records[0]!.content).toMatchObject({ kind: "markdown", text: `a${" ".repeat(200_000)}b` });
+  });
+
   it("policy rejects a pattern that does not compile", () => {
     const bad = journalImportSection.schema.safeParse({ formats: [{ id: "x", recordHeading: "^## (" }] });
     expect(bad.success).toBe(false);

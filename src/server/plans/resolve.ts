@@ -57,26 +57,20 @@ export interface ResolvedMetadata {
   unresolved: string[];
 }
 
-/**
- * Write the asset IDs for `refs` (names) into the reference metadata keys
- * (asset-types.yaml `references`), for creates and updates alike. Names win
- * over IDs already in metadata, so a rollback or import item whose referenced
- * asset is recreated in the same plan points at the new ID. Names resolve
- * against live assets and assets created earlier in the run (IdentityIndex.add).
- */
-export function resolveRefs(policy: IdentityPolicy, desired: Pick<DesiredAsset, "assetType" | "metadata" | "refs">, index: IdentityIndex): ResolvedMetadata {
-  return resolveRefsWith(policy, desired, index);
-}
-
 /** Placeholder written into a reference field at check time for an asset the same plan creates (its ID exists only after apply). */
 export function pendingRefId(name: string): string {
   return `(new ID of ${name})`;
 }
 
 /**
- * Like resolveRefs, for the plan check: a name that matches no live asset but
- * that an earlier create in the plan provides (`pending`) gets pendingRefId,
- * so the metadata diff and the write steps show the reference change.
+ * Write the asset IDs for `refs` (names) into the reference metadata keys
+ * (asset-types.yaml `references`), for creates and updates alike. Names win
+ * over IDs already in metadata, so a rollback or import item whose referenced
+ * asset is recreated in the same plan points at the new ID. Names resolve
+ * against live assets and assets created earlier in the run (IdentityIndex.add).
+ * The plan check also passes `pending`: a name that matches no live asset but
+ * that an earlier create in the plan provides gets pendingRefId, so the
+ * metadata diff and the write steps show the reference change.
  */
 export function resolveRefsWith(
   policy: IdentityPolicy,

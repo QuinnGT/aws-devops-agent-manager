@@ -28,7 +28,7 @@ Overrides `MASTER.md` for `/spaces/[alias]/assets/[assetId]/draft`. Screens (exa
 - **Size meter (instructions only):** the existing `SizeMeterView` under the card header ("4.4 KB of 25 KB · 95 lines (about 120 recommended)"), with the tones from `asset-detail.md`. It recalculates in the browser from the policy limits the page passes in (`agentsMdMaxBytes`, `agentsMdRecommendedLines`). Its text sits in one `role="status"` `aria-atomic` region that updates after typing pauses for 1 s, so screen readers don't hear every keystroke.
 - **Editor:** a shadcn `Textarea`: `font-mono`, 13 px, line height 1.6, soft wrap (`whitespace-pre-wrap`, long words break), `spellCheck={false}`, at least 520 px tall, vertical resize only, a visually hidden label "<file> content". Long lines wrap, as in diffs (MASTER "Diffs"): prose in memories and instructions is often one long line per paragraph. The revision editor uses the same editor. The focus ring is drawn inset (`outline-offset: -2px`) because the card clips it.
 - **Footer help:** "Plain markdown. Tab moves focus out of the editor, so indent with spaces."
-- **Unsaved changes:** leaving the page while dirty triggers the browser's `beforeunload` prompt. No custom dialog.
+- **Unsaved changes:** reloading or closing the tab while dirty triggers the browser's `beforeunload` prompt, and a click on a link to another page of the app asks "You have unsaved changes in this draft. Leave the page and lose them?" in the browser's confirm box (`useLeaveGuard`). No custom dialog.
 
 ## Preview tab
 

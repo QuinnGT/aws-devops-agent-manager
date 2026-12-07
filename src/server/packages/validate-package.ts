@@ -1,11 +1,11 @@
-import { findAssetMainFile } from "@/server/packages/asset-folders";
-import { pythonFrontmatter } from "@/server/packages/frontmatter";
-import { sharedSections, type PackageLayout } from "@/server/packages/layout";
-import { basename, dirname, fill, matchesGlob, resolveRelative, sortPaths } from "@/server/packages/paths";
-import { pythonReadText } from "@/server/packages/text";
-import type { PackageContents } from "@/server/packages/types";
-import { readZip, type ZipReadLimits } from "@/server/packages/zip";
-import { error, warning, type ValidationResult } from "./types";
+import { findAssetMainFile } from "./asset-folders";
+import { pythonFrontmatter } from "./frontmatter";
+import { sharedSections, type PackageLayout } from "./layout";
+import { basename, dirname, fill, matchesGlob, resolveRelative, sortPaths } from "./paths";
+import { pythonReadText } from "./text";
+import type { PackageContents } from "./types";
+import { readZip, type ZipReadLimits } from "./zip";
+import { error, warning, type ValidationResult } from "@/server/validation/types";
 
 /**
  * Package checks. The rules and thresholds come from the layout's `checks` and

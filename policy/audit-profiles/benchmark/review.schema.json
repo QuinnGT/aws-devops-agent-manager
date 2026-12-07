@@ -29,9 +29,9 @@
     "citations"
   ],
   "properties": {
-    "incident": { "type": "string", "maxLength": 100 },
+    "incident": { "type": "string", "maxLength": 200 },
     "title": { "type": "string", "maxLength": 500 },
-    "score": { "type": ["string", "null"], "maxLength": 20, "description": "Benchmark score from the scorecard, e.g. \"2/5\"" },
+    "score": { "type": ["string", "null"], "maxLength": 100, "description": "Benchmark score from the scorecard, e.g. \"2/5\"" },
     "ground_truth": { "type": "string", "maxLength": 2000 },
     "ground_truth_uncertain": { "type": "boolean" },
     "agent_final_answer": { "type": "string", "maxLength": 2000 },
@@ -44,7 +44,7 @@
         "required": ["record", "utc", "conclusion", "prompted_by"],
         "properties": {
           "record": { "type": "integer", "minimum": 1 },
-          "utc": { "type": "string", "maxLength": 40 },
+          "utc": { "type": "string", "maxLength": 200 },
           "conclusion": { "type": "string", "maxLength": 1000 },
           "prompted_by": { "type": "string", "maxLength": 500, "description": "\"initial run\" or \"human: '<short quote>'\"" }
         }
@@ -57,8 +57,8 @@
       "required": ["incident_created", "agent_start_utc", "first_summary_utc", "ran_while_incident_minutes_old", "decisive_evidence_existed_at_run_time", "note"],
       "properties": {
         "incident_created": { "type": ["string", "null"], "maxLength": 200, "description": "The creation time as the trigger prompt gives it, with its time zone and the UTC time, for example \"2026-10-26 10:42 PT (17:42 UTC)\". When the prompt names no zone, say which zone you assumed in a few words; put any longer explanation in note." },
-        "agent_start_utc": { "type": ["string", "null"], "maxLength": 40 },
-        "first_summary_utc": { "type": ["string", "null"], "maxLength": 40 },
+        "agent_start_utc": { "type": ["string", "null"], "maxLength": 200 },
+        "first_summary_utc": { "type": ["string", "null"], "maxLength": 200 },
         "ran_while_incident_minutes_old": { "type": ["boolean", "null"] },
         "decisive_evidence_existed_at_run_time": { "type": "string", "enum": ["yes", "no", "partly", "not_determinable"] },
         "note": { "type": "string", "maxLength": 1000 }
@@ -135,7 +135,7 @@
         "properties": {
           "record": { "type": "integer", "minimum": 1 },
           "quote": { "type": ["string", "null"], "maxLength": 300, "description": "Short verbatim text from the record, or null" },
-          "supports": { "type": "string", "maxLength": 100, "description": "The output key the record supports, e.g. near_miss or reachability_reason" }
+          "supports": { "type": "string", "maxLength": 300, "description": "The output key the record supports, e.g. near_miss or reachability_reason" }
         }
       }
     }

@@ -5,7 +5,7 @@ import type { DesiredAsset, LiveAssetRef } from "@/server/packages/types";
 import type { Policy } from "@/server/policy";
 import type { SpaceSettings } from "@/server/spaces/settings-schema";
 import type { LiveAsset } from "@/server/sync/reader";
-import { validateAssetSet } from "@/server/validation/set";
+import { validateAssetSet } from "@/server/packages/validate-set";
 import { errorsOf, warningsOf, type ValidationResult } from "@/server/validation/types";
 import { checkItem, distributeResults, liveMovedPast, type LiveState, uniqueResults, validationStatusOf } from "./decide";
 import { IdentityIndex, resolveRefsWith } from "./resolve";
@@ -108,7 +108,11 @@ export async function checkItems(
     const id = targets[i]!.id;
     if (!id) return null;
     const asset = await deps.reader.getAsset(id);
-    if (!asset) return null;
+    if (!asset) {
+      // The index lists deletions only after the next reconcile: a name match to a deleted asset is a create.
+      if (targets[i]!.matched) targets[i] = { id: null, matched: false };
+      return null;
+    }
     const snap = await deps.reader.snapshot(asset, asset);
     return { assetId: asset.assetId, version: asset.version, updatedAt: asset.updatedAt, metadata: snap.metadata, files: snap.files };
   });

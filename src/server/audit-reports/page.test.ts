@@ -61,7 +61,7 @@ describe("the report model of an audit whose reviews use no Bedrock model", () =
 describe("finalizeIssues", () => {
   it("lists open investigations and undecided findings with their counts", () => {
     const a = item(1);
-    const b = item(2, { state: "failed", currentReviewId: null });
+    const b = item(2, { state: "reviewing", currentReviewId: null });
     const issues = finalizeIssues({ state: "reviewing" }, [a, b], [diagnosis(a, {}, { state: "proposed" }), fix(a, 0, {}, { state: "proposed" }), fix(a, 1, {}, { state: "rejected" })]);
     expect(issues.map((i) => [i.code, i.count])).toEqual([
       ["items-open", 1],
@@ -70,6 +70,13 @@ describe("finalizeIssues", () => {
     expect(issues[0]!.incidents).toEqual(["INCIDENT-2"]);
     expect(finalizeProblems({ state: "reviewing" }, [a, b], [])).toEqual([issues[0]!.message]);
     expect(finalizeIssues({ state: "finalized" }, [a], [])).toMatchObject([{ code: "finalized" }]);
+  });
+
+  it("lets a failed investigation stay out of the record instead of blocking it", () => {
+    // A failure before the analyzers ran can't be rerun, so it must not block saving the other decisions.
+    const a = item(1);
+    const failed = item(2, { state: "failed", currentReviewId: null });
+    expect(finalizeIssues({ state: "reviewing" }, [a, failed], [])).toEqual([]);
   });
 
   it("is in the view next to the plain messages", () => {

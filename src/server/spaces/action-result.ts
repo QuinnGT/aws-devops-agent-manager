@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { FormState } from "@/components/spaces/form-state";
+import type { FormState } from "@/lib/spaces/form-state";
 import { AuthError } from "@/server/auth/dal";
 import { SpaceServiceError } from "./errors";
 import { fieldErrors } from "./validators";

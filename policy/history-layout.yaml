@@ -15,7 +15,6 @@ nameKeys:
 releaseManifest: releases/{spaceAlias}/{release}.json
 auditDir: audits/{spaceAlias}/{auditId}
 packageDir: packages/{spaceAlias}/{package}
-policyDir: policy
 notesRef: refs/notes/devops-agent
 releaseTag: "{spaceAlias}/{release}"
 revisionBranch: revision/{spaceAlias}/{name}

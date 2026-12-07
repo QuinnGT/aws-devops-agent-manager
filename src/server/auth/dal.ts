@@ -9,6 +9,7 @@ import { env } from "@/server/env";
 import { getAppPolicy } from "@/server/policy";
 import type { Permission } from "@/server/policy/sections/roles";
 import { auth } from "./better-auth";
+import { isTrustedHost } from "./host";
 import { effectiveRole, permissionsForRole } from "./roles";
 
 /**
@@ -43,6 +44,8 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
   await connection();
   const e = env();
   if (e.devBypass) {
+    // The bypass is for this machine only. A Host that is not loopback or allowed means DNS rebinding, so nobody is signed in.
+    if (!isTrustedHost((await headers()).get("host"), e.allowedOrigins)) return null;
     return { id: `dev:${e.devUser.email}`, email: e.devUser.email, name: e.devUser.name, groups: [], devBypass: true };
   }
   const a = auth();

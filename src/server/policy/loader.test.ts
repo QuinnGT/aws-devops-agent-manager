@@ -91,6 +91,33 @@ describe("policy overlay directories (DAM_POLICY_OVERLAY_DIRS)", () => {
     expect(getPolicyForRepo(null)).toBe(getAppPolicy());
   });
 
+  it("reads the app layers once: a later edit changes neither getAppPolicy nor getPolicyForRepo before a restart", () => {
+    const overlay = dir({ "sync.yaml": "intervalMinutes: 5\n" });
+    useOverlays([overlay]);
+    const first = getAppPolicy();
+    expect(first.policy.sync.intervalMinutes).toBe(5);
+
+    writeFileSync(path.join(overlay, "sync.yaml"), "intervalMinutes: 9\n");
+    expect(getAppPolicy()).toBe(first);
+    expect(getPolicyForRepo(null)).toBe(first);
+    expect(getPolicyForRepo(dir({}))).toBe(first);
+
+    const repo = dir({ "policy/sync.yaml": "lockWaitSeconds: 3\n" });
+    const merged = getPolicyForRepo(repo);
+    expect(merged.policy.sync).toMatchObject({ intervalMinutes: 5, lockWaitSeconds: 3 });
+    expect(merged.policy.roles).toBe(first.policy.roles);
+    writeFileSync(path.join(repo, "policy/sync.yaml"), "lockWaitSeconds: 4\n");
+    expect(getPolicyForRepo(repo).policy.sync.lockWaitSeconds).toBe(4);
+
+    useOverlays([overlay]);
+    expect(getAppPolicy().policy.sync.intervalMinutes).toBe(9);
+  });
+
+  it("rejects a history repository's policy/ folder that fails validation", () => {
+    useOverlays([]);
+    expect(() => getPolicyForRepo(dir({ "policy/api.yaml": "maxAttempts: 0\n" }))).toThrow(PolicyError);
+  });
+
   it("lets readPolicyFile find an overlay's prompt and schema files, later directories first", () => {
     const first = dir({ "prompts/reviewer-system.md": "first", "extra/only-first.md": "only first" });
     const second = dir({ "prompts/reviewer-system.md": "second" });

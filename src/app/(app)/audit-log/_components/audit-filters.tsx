@@ -2,8 +2,9 @@
 
 import { Search, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useTransition } from "react";
 import { MultiSelect } from "@/components/common/feed-filters";
+import { useDebouncedText } from "@/components/common/use-debounced-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -24,21 +25,6 @@ export interface AuditFilterValues {
 }
 
 type Key = keyof AuditFilterValues;
-
-/** Debounced text filter: updates the URL 300 ms after the last keystroke. */
-function useDebouncedParam(initial: string, push: (v: string) => void) {
-  const [value, setValue] = useState(initial);
-  const last = useRef(initial);
-  useEffect(() => {
-    if (value === last.current) return;
-    const t = setTimeout(() => {
-      last.current = value;
-      push(value.trim());
-    }, 300);
-    return () => clearTimeout(t);
-  }, [value, push]);
-  return [value, setValue] as const;
-}
 
 /**
  * Audit log filter toolbar. Every filter lives in the URL, so links, Back and
@@ -64,10 +50,8 @@ export function AuditFilters({ value, spaces, actions, results }: { value: Audit
     },
     [router, pathname],
   );
-  const pushActor = useCallback((v: string) => apply({ actor: v }), [apply]);
-  const pushTarget = useCallback((v: string) => apply({ target: v }), [apply]);
-  const [actor, setActor] = useDebouncedParam(value.actor, pushActor);
-  const [target, setTarget] = useDebouncedParam(value.target, pushTarget);
+  const actor = useDebouncedText(value.actor, (v) => apply({ actor: v }));
+  const target = useDebouncedText(value.target, (v) => apply({ target: v }));
 
   const any = value.space.length + value.action.length + value.result.length > 0 || value.actor || value.target || value.from || value.to;
 
@@ -86,13 +70,13 @@ export function AuditFilters({ value, spaces, actions, results }: { value: Audit
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
-        <InputGroupInput type="search" aria-label="Filter by actor" placeholder="Actor" value={actor} onChange={(e) => setActor(e.target.value)} />
+        <InputGroupInput type="search" aria-label="Filter by actor" placeholder="Actor" value={actor.text} onChange={(e) => actor.setText(e.target.value)} />
       </InputGroup>
       <InputGroup className="h-7 max-w-56 min-w-40 flex-1">
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
-        <InputGroupInput type="search" aria-label="Filter by target" placeholder="Target" value={target} onChange={(e) => setTarget(e.target.value)} />
+        <InputGroupInput type="search" aria-label="Filter by target" placeholder="Target" value={target.text} onChange={(e) => target.setText(e.target.value)} />
       </InputGroup>
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground" role="group" aria-label="Date range">
         <label htmlFor="audit-from">From</label>
@@ -106,8 +90,8 @@ export function AuditFilters({ value, spaces, actions, results }: { value: Audit
           variant="ghost"
           size="sm"
           onClick={() => {
-            setActor("");
-            setTarget("");
+            actor.reset();
+            target.reset();
             startTransition(() => router.replace(pathname, { scroll: false }));
           }}
         >

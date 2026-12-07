@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getAppPolicy } from "@/server/policy";
 import { type FakeSpace, fixtureSpace } from "@/server/sync/testing/fake-space";
 import { runPlanCheck, type CheckDeps } from "./check";
-import { desiredOf, fakeReader, itemRow, liveIndexOf, MemoryPlanStore, planRow } from "./testing";
+import { desiredOf, fakeReader, itemRow, liveIndexOf, MemoryPlanStore, planRow } from "./test-support";
 import type { ItemConflict, PlanItemRow, PlanSummary } from "./types";
 
 const policy = getAppPolicy().policy;
@@ -122,6 +122,17 @@ describe("plan check", () => {
     expect(store.item(d.id)).toMatchObject({ assetId: SMALL_SKILL, change: "status", note: "Matched to the live asset with the same name." });
     expect(store.item(d.id).desired?.assetId).toBe(SMALL_SKILL);
     expect((store.item(del.id).validation as { code: string }[]).map((r) => r.code)).toEqual(["delete.disabled"]);
+  });
+
+  it("plans a create for a same-name match the live space no longer has (the index lists deletions late)", async () => {
+    const readded = desiredOf(fake, SMALL_SKILL, policy, (d) => delete d.assetId);
+    fake.remove(SMALL_SKILL);
+    const item = add({ assetType: "skill", assetKey: readded.key, desired: readded });
+    await runPlanCheck(planId, { runId }, deps);
+    const r = store.item(item.id);
+    expect(r).toMatchObject({ assetId: null, change: "create", conflict: null });
+    expect(r.desired?.assetId).toBeUndefined();
+    expect(r.note).toBeNull();
   });
 
   it("does nothing when a newer check was requested, and records a read failure as the check error", async () => {

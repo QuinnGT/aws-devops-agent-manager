@@ -3,10 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import type { MessageResult } from "@/components/common/message-result";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-
-export type StatusResult = { ok: true; message: string } | { ok: false; message: string };
 
 /**
  * The Active switch for a user with drafts.write: toggling it adds the status
@@ -24,7 +23,7 @@ export function StatusSwitch({
   active: boolean;
   liveActive: boolean;
   assetName: string;
-  action: (status: "ACTIVE" | "INACTIVE") => Promise<StatusResult>;
+  action: (status: "ACTIVE" | "INACTIVE") => Promise<MessageResult>;
   className?: string;
 }) {
   const router = useRouter();

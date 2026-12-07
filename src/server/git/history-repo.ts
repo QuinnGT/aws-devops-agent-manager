@@ -82,6 +82,8 @@ export interface BranchCommitOptions extends Omit<CommitOptions, "trailers"> {
   trailers?: readonly (readonly [string, string | number | null | undefined])[];
   /** Refuse the commit (BranchMovedError) unless the branch is at this commit */
   expectedHead?: string | null;
+  /** Make the branch with this commit: it starts at this commit and the new commit is its first. Refused (BranchMovedError) when the branch already exists. */
+  createFrom?: string;
 }
 
 /** One file of a tree listing (git ls-tree -r -l). */
@@ -188,6 +190,11 @@ export class HistoryRepo {
         // and push use the same name.
         if (!(await repo.head())) {
           await repo.git.raw(["symbolic-ref", "HEAD", `refs/heads/${config.defaultBranch}`]);
+        } else if ((await repo.git.raw(["branch", "--show-current"])).trim() !== config.defaultBranch) {
+          // A non-empty remote whose default branch has another name: commits and push use the configured one.
+          const remoteRef = `origin/${config.defaultBranch}`;
+          const onRemote = (await repo.git.raw(["for-each-ref", "--format=%(objectname)", `refs/remotes/${remoteRef}`])).trim();
+          await repo.git.raw(["checkout", "-q", "-B", config.defaultBranch, ...(onRemote ? [remoteRef] : [])]);
         }
       } else {
         await repo.git.init(["-b", config.defaultBranch]);
@@ -462,27 +469,19 @@ export class HistoryRepo {
     return out;
   }
 
-  /** Create a local branch at a commit. Fails when the branch already exists. Worker only. */
-  async createBranch(branch: string, fromCommit: string): Promise<void> {
-    assertWorker("create a branch in a history repository");
-    const ref = await this.branchRef(branch);
-    const commit = await this.resolveCommit(fromCommit);
-    if (!commit) throw new GitWriteError(`no commit ${fromCommit}`);
-    await withLock(this.dir, () => this.plumb(["update-ref", "-m", "create revision branch", ref, commit, ZERO_OID]));
-  }
-
   /**
    * Commit file changes on a branch that is not checked out, without touching
    * the working copy. Returns the new commit, or null when the changes leave
-   * the tree as it was (unless allowEmpty). Worker only; serialized per
-   * repository; the ref update is a compare-and-swap against the parent.
+   * the tree as it was (unless allowEmpty), and then makes no branch either.
+   * Worker only; serialized per repository; the ref update is a
+   * compare-and-swap against the parent.
    */
   async commitToBranch(branch: string, changes: readonly FileChange[], opts: BranchCommitOptions): Promise<string | null> {
     assertWorker("commit to a history repository");
     const ref = await this.branchRef(branch);
     return withLock(this.dir, async () => {
-      const parent = await this.branchHead(branch);
-      if (!parent) throw new GitWriteError(`there is no branch ${branch}`);
+      const parent = opts.createFrom ? await this.resolveCommit(opts.createFrom) : await this.branchHead(branch);
+      if (!parent) throw new GitWriteError(opts.createFrom ? `no commit ${opts.createFrom}` : `there is no branch ${branch}`);
       if (opts.expectedHead && opts.expectedHead !== parent) throw new BranchMovedError(branch, opts.expectedHead, parent);
       const scratch = path.join(this.dir, ".git", `dam-branch-${randomUUID()}`);
       const indexFile = path.join(scratch, "index");
@@ -533,7 +532,7 @@ export class HistoryRepo {
           .toString("utf8")
           .trim();
         try {
-          await this.plumb(["update-ref", "-m", "revision save", ref, commit, parent]);
+          await this.plumb(["update-ref", "-m", opts.createFrom ? "create revision branch" : "revision save", ref, commit, opts.createFrom ? ZERO_OID : parent]);
         } catch {
           throw new BranchMovedError(branch, parent, await this.branchHead(branch));
         }
@@ -549,8 +548,18 @@ export class HistoryRepo {
     assertWorker("push a history repository");
     if (!this.config.remoteUrl || !this.config.pushEnabled) return false;
     const ref = await this.branchRef(branch);
-    await withLock(this.dir, () => this.git.push("origin", `${ref}:${ref}`));
+    await withLock(this.dir, async () => {
+      await this.syncOrigin(this.config.remoteUrl!);
+      await this.git.push("origin", `${ref}:${ref}`);
+    });
     return true;
+  }
+
+  /** Make `origin` the configured URL: the working copy may predate the URL or hold an older one. Call under the lock. */
+  private async syncOrigin(url: string): Promise<void> {
+    const current = (await this.git.raw(["config", "--get", "remote.origin.url"])).trim();
+    if (!current) await this.git.raw(["remote", "add", "origin", url]);
+    else if (current !== url) await this.git.raw(["remote", "set-url", "origin", url]);
   }
 
   // ---------- writes (worker only, serialized per repository) ----------
@@ -558,6 +567,8 @@ export class HistoryRepo {
   async writeAndCommit(changes: FileChange[], opts: CommitOptions): Promise<string | null> {
     assertWorker("commit to a history repository");
     return withLock(this.dir, async () => {
+      // A commit that failed earlier (a hook, a signing error) leaves its files staged; start from the committed tree.
+      await this.git.raw(["reset", "-q"]);
       const added: string[] = [];
       const removed: string[] = [];
       for (const c of changes) {
@@ -574,10 +585,10 @@ export class HistoryRepo {
       }
       // One git invocation per kind of change (a per-file `git add` made baselines slow).
       for (let i = 0; i < removed.length; i += 500) {
-        await this.git.raw(["rm", "--cached", "--ignore-unmatch", "-q", "--", ...removed.slice(i, i + 500)]);
+        await this.git.raw(["--literal-pathspecs", "rm", "--cached", "--ignore-unmatch", "-q", "--", ...removed.slice(i, i + 500)]);
       }
       for (let i = 0; i < added.length; i += 500) {
-        await this.git.raw(["add", "--", ...added.slice(i, i + 500)]);
+        await this.git.raw(["--literal-pathspecs", "add", "--", ...added.slice(i, i + 500)]);
       }
       if (!opts.allowEmpty) {
         const anyStaged = (await this.git.raw(["diff", "--cached", "--name-only"])).trim();
@@ -590,6 +601,7 @@ export class HistoryRepo {
       const iso = opts.date.toISOString();
       const msgFile = path.join(this.dir, ".git", "DAM_COMMIT_MSG");
       await writeFile(msgFile, message);
+      const before = await this.head();
       await this.git
         .env({
           ...this.gitEnv(),
@@ -601,7 +613,10 @@ export class HistoryRepo {
           GIT_COMMITTER_DATE: iso,
         })
         .raw(["commit", "-q", ...(opts.allowEmpty ? ["--allow-empty"] : []), "-F", msgFile]);
-      return (await this.git.revparse(["HEAD"])).trim();
+      // simple-git treats a failed exit with empty stderr as success, so a hook that refuses silently looks like a commit.
+      const after = await this.head();
+      if (!after || after === before) throw new GitWriteError("git commit made no commit. A commit hook may have refused it without an error message.");
+      return after;
     });
   }
 
@@ -651,6 +666,7 @@ export class HistoryRepo {
     assertWorker("push a history repository");
     if (!this.config.remoteUrl || !this.config.pushEnabled) return false;
     await withLock(this.dir, async () => {
+      await this.syncOrigin(this.config.remoteUrl!);
       await this.git.push("origin", this.config.defaultBranch, ["--follow-tags"]);
       if (notesRef) await this.git.push("origin", notesRef);
     });

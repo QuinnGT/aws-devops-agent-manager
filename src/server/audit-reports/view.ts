@@ -115,7 +115,8 @@ export function finalizeIssues(audit: Pick<AuditRecord, "state">, items: ReportI
   if (audit.state === "cancelled") return [issue("cancelled", "The audit was cancelled.")];
   const out: FinalizeIssue[] = [];
   if (!items.length) out.push(issue("no-items", "The audit has no investigations."));
-  const open = items.filter((i) => i.state !== "reviewed" && i.state !== "skipped");
+  // A failed item is finished: the record keeps its state and reason, and some failures can't be rerun.
+  const open = items.filter((i) => i.state !== "reviewed" && i.state !== "skipped" && i.state !== "failed");
   if (open.length) {
     const names = open.map(incidentName);
     out.push(issue("items-open", `${open.length === 1 ? "1 investigation is" : `${open.length} investigations are`} not reviewed or skipped yet: ${listNames(names)}.`, open.length, names.sort(compareIncidents)));

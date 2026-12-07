@@ -1,6 +1,6 @@
 import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it } from "vitest";
-import { flattenToolMessages, parseLooseJson, runReview, safeErrorMessage } from "./index";
+import { flattenToolMessages, runReview } from "./index";
 import { benchmarkProfile, runInput, syntheticBundle, validBenchmarkOutput } from "./test-support";
 
 type CallOptions = Parameters<MockLanguageModelV4["doGenerate"]>[0];
@@ -249,19 +249,6 @@ describe("runReview", () => {
 });
 
 describe("helpers", () => {
-  it("redacts credential-like strings and caps the length", () => {
-    expect(safeErrorMessage(new Error("key AKIAIOSFODNN7EXAMPLE leaked"))).toBe("key [redacted] leaked");
-    expect(safeErrorMessage(new TypeError("Authorization: Bearer xyz"))).toBe("TypeError: Authorization: [redacted] xyz");
-    expect(safeErrorMessage(new Error("x".repeat(2000))).length).toBeLessThanOrEqual(601);
-  });
-
-  it("parses loose JSON", () => {
-    expect(parseLooseJson('noise {"a":1} more')).toEqual({ a: 1 });
-    expect(parseLooseJson("```\n{\"a\":2}\n```")).toEqual({ a: 2 });
-    expect(parseLooseJson("[1,2]")).toEqual([1, 2]);
-    expect(parseLooseJson("nothing")).toBeNull();
-  });
-
   it("flattens tool calls and results into text", () => {
     const out = flattenToolMessages([
       { role: "user", content: "brief" },

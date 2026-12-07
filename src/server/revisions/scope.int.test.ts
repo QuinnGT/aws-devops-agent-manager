@@ -18,7 +18,7 @@ import { loadRevisionDetail, loadRevisionList } from "./loaders";
 import { saveRevisionHandler, type SaveRevisionInput } from "./save";
 import { createPlanFromRevision, exportRevision, REVISION_PERMISSIONS, requestCreateRevision, requestSaveRevision } from "./service";
 import { GLOBAL_MD, PACKAGE_FILES } from "./test-support";
-import { loadRevisionPage, loadSaveFindings } from "./views";
+import { loadRevisionPage, loadSaveFindings } from "./view";
 
 /**
  * A revision from a release, end to end. Release v1.2 of the space; after it, the skill low-sample-size-check is deleted

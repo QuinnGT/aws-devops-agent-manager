@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { deployedVsRead } from "@/server/analyzers/deployed-vs-read";
 import { normalizeBundle } from "@/server/analyzers/normalize";
-import { packageFromFiles, packageToDesiredAssets } from "@/server/packages";
+import { packageToDesiredAssets } from "@/server/packages/desired";
+import { packageFromFiles } from "@/server/packages/read";
 import { getAppPolicy, type Policy } from "@/server/policy";
 import { analyzerPackageFiles, desiredAssetsWithFiles, fileKey, memoryPathInStore, type AssetWithFiles } from "./package-files";
 import { aggregateReads, classifyRead, identifyVersions, type InvestigationReads, type VersionCandidate } from "./reads";

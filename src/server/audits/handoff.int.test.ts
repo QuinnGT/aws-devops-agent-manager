@@ -25,7 +25,7 @@ import { importReviews } from "./handoff-import";
 import { loadAuditDetail, loadAuditItem } from "./loaders";
 import { runAuditJob, type RunDeps } from "./run";
 import { createAudit, rerunItem, startAudit } from "./service";
-import { benchmarkFixture, benchmarkReviews } from "./testing";
+import { benchmarkFixture, benchmarkReviews } from "./test-support";
 
 // Jobs are recorded, not sent to pg-boss, as in audits.int.test.ts.
 const h = vi.hoisted(() => ({ queued: [] as { queue: string; input: Record<string, string>; runId: string; done: boolean }[] }));

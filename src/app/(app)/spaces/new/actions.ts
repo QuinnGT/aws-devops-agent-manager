@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import type { FormState } from "@/components/spaces/form-state";
+import type { FormState } from "@/lib/spaces/form-state";
 import { requirePermission } from "@/server/auth/dal";
 import { errorState, formValues } from "@/server/spaces/action-result";
 import { actorOf } from "@/server/spaces/actor";

@@ -12,7 +12,7 @@ import { acceptAllProposed } from "./finding-review";
 import { enqueueReview } from "./jobs";
 import { runAuditJob, runReviewItemJob, type RunDeps } from "./run";
 import { createAudit, setAuditModels, startAudit, updateAuditDraft } from "./service";
-import { reachableCatalog } from "./testing";
+import { reachableCatalog } from "./test-support";
 import { auditEventTimes, auditModels, auditUsage, getRecordText, journalRecordCount, loadAuditListPage, loadDraftEvidence, previewSelection, reviewHighlights } from "./ui";
 
 // Jobs run directly; enqueue records a job_runs row only (as in audits.int.test.ts).

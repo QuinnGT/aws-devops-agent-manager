@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
-import { markdownBundle } from "@/server/analyzers/testing";
+import { markdownBundle } from "@/server/analyzers/test-support";
 import { db } from "@/server/db/client";
 import { agentSpaces, auditItems, audits, journalExecutions, journalRecords, journalTasks, reviews } from "@/server/db/schema";
 import { executionValues, recordValues, taskValues } from "@/server/journals/store";

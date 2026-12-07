@@ -58,6 +58,20 @@ describe("audit profiles in the app policy", () => {
     expect(enumOf(propertySchemas(schema, { from: "fixes" }, ["owner"]).owner)).toEqual(benchmark.fixOwners.map((o) => o.id));
     expect(benchmark.inputs.find((i) => i.kind === "scorecard")!.fields.score!.column).toBe(true);
   });
+
+  it("leaves room for the 'not determinable' answers the prompts ask for", () => {
+    // A field over its limit fails the whole review, so the limits must fit what the prompts tell the model to write.
+    const answer = "not determinable: the first record has no time";
+    type Props = Record<string, { maxLength?: number; properties?: Props }>;
+    for (const [schema, keys] of [
+      [schemaOf(benchmark), ["agent_start_utc", "first_summary_utc"]],
+      [schemaOf(beforeAfter), ["start_utc", "end_utc", "first_summary_utc"]],
+    ] as const) {
+      const timing = (schema.properties as Props).timing!.properties!;
+      for (const k of keys) expect(timing[k]!.maxLength).toBeGreaterThan(answer.length);
+      expect((propertySchemas(schema, { from: "citations" }, ["supports"]).supports as { maxLength: number }).maxLength).toBeGreaterThanOrEqual(300);
+    }
+  });
 });
 
 describe("finding edits", () => {

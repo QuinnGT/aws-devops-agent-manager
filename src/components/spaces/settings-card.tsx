@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { SectionCard } from "@/components/common/section-card";
 import { Button } from "@/components/ui/button";
+import type { FormState } from "@/lib/spaces/form-state";
 import { cn } from "@/lib/utils";
 import { FormMessage } from "./field";
-import type { FormState } from "./form-state";
 
 /** A settings section: SectionCard with an optional description line above its body. */
 export function SettingsCard({

@@ -8,7 +8,7 @@ import { BENCHMARK_AUDIT_DIR, BENCHMARK_JOURNALS_DIR, benchmarkExpected } from "
 import { memoryReads } from "./memory-reads";
 import { cpLength, cpSlice, normalizeBundle } from "./normalize";
 import { runMetrics } from "./run-metrics";
-import { markdownBundle } from "./testing";
+import { markdownBundle } from "./test-support";
 
 /**
  * Golden test: parsing the benchmark full journals

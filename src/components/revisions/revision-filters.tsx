@@ -2,7 +2,8 @@
 
 import { ChevronDown, ListFilter, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useTransition } from "react";
+import { useDebouncedText } from "@/components/common/use-debounced-text";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -16,17 +17,8 @@ export function RevisionFilters({ value }: { value: RevisionListParams }) {
   const router = useRouter();
   const pathname = usePathname();
   const [, startTransition] = useTransition();
-  const [q, setQ] = useState(value.q);
-  const lastPushed = useRef(value.q);
-
-  useEffect(() => {
-    if (q === lastPushed.current) return;
-    const t = setTimeout(() => {
-      lastPushed.current = q.trim();
-      startTransition(() => router.replace(`${pathname}${revisionListQuery({ ...value, q: q.trim() })}`, { scroll: false }));
-    }, 300);
-    return () => clearTimeout(t);
-  }, [q, pathname, router, value]);
+  const replace = (next: RevisionListParams) => startTransition(() => router.replace(`${pathname}${revisionListQuery(next)}`, { scroll: false }));
+  const name = useDebouncedText(value.q, (q) => replace({ ...value, q }));
 
   const label = STATE_FILTERS.find((o) => o.value === value.state)?.label ?? "Open";
   return (
@@ -42,7 +34,7 @@ export function RevisionFilters({ value }: { value: RevisionListParams }) {
         <DropdownMenuContent align="start" className="min-w-56">
           <DropdownMenuRadioGroup
             value={value.state}
-            onValueChange={(v) => startTransition(() => router.replace(`${pathname}${revisionListQuery({ ...value, q: lastPushed.current, state: v as StateFilter })}`, { scroll: false }))}
+            onValueChange={(v) => replace({ ...value, q: name.committed(), state: v as StateFilter })}
           >
             {STATE_FILTERS.map((o) => (
               <DropdownMenuRadioItem key={o.value} value={o.value}>
@@ -57,7 +49,7 @@ export function RevisionFilters({ value }: { value: RevisionListParams }) {
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
-        <InputGroupInput type="search" aria-label="Filter by revision name" placeholder="Filter by revision name" value={q} onChange={(e) => setQ(e.target.value)} />
+        <InputGroupInput type="search" aria-label="Filter by revision name" placeholder="Filter by revision name" value={name.text} onChange={(e) => name.setText(e.target.value)} />
       </InputGroup>
     </div>
   );

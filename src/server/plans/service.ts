@@ -201,7 +201,14 @@ export async function startApply(ref: PlanRef & { reason?: string | null }, acto
   }
   const from: PlanState[] = space.parsedSettings.approvalRequired ? ["approved"] : ["ready", "waiting", "approved"];
   await transition(plan, from, { state: "applying", reason, applyStartedBy: actor.email, applyStartedAt: new Date(), finishedAt: null });
-  const applyRunId = await enqueue(planApplyJob, { planId: plan.id }, { actor: { email: actor.email }, spaceId: plan.spaceId });
+  let applyRunId: string;
+  try {
+    applyRunId = await enqueue(planApplyJob, { planId: plan.id }, { actor: { email: actor.email }, spaceId: plan.spaceId });
+  } catch (err) {
+    // No job will ever settle the plan, and "applying" has no discard button, so give the plan back.
+    await dbPlanStore.updatePlan(plan.id, { state: plan.state, applyStartedBy: null, applyStartedAt: null }, { whereStates: ["applying"] }).catch(() => {});
+    throw err;
+  }
   await db().update(plans).set({ applyRunId }).where(eq(plans.id, plan.id));
   const writes = (plan.summary as PlanSummary | null)?.writes ?? 0;
   await audit(actor, "plan.apply.start", plan, { applyRunId, writes, reason });

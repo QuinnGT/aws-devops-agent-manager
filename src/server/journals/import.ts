@@ -9,6 +9,7 @@ import { db } from "@/server/db/client";
 import { journalImports } from "@/server/db/schema";
 import { enqueue } from "@/server/jobs/enqueue";
 import { defineJob, type JobContext } from "@/server/jobs/registry";
+import { globToRegExp as pathGlobToRegExp } from "@/server/packages/paths";
 import type { LoadedPolicy } from "@/server/policy";
 import { getSpaceById, type Space } from "@/server/spaces/queries";
 import { EXPORT_FORMAT, EXPORT_VERSION } from "./export-zip";
@@ -72,10 +73,8 @@ export interface ImportDeps {
 
 const sha256 = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
 
-export function globToRegExp(glob: string): RegExp {
-  const src = glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]");
-  return new RegExp(`^${src}$`, "i");
-}
+/** The package glob rules, matched without regard to case: journal file names and record types come from other tools. */
+export const globToRegExp = (glob: string) => pathGlobToRegExp(glob, true);
 
 const baseName = (p: string) => p.split(/[\\/]/).pop() ?? p;
 const matchesAny = (name: string, globs: string[]) => globs.some((g) => globToRegExp(g).test(name));

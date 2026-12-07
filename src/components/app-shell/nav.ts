@@ -17,10 +17,7 @@ import {
 } from "lucide-react";
 import type { Permission } from "@/server/policy/sections/roles";
 
-/**
- * Sidebar navigation (design-system MASTER "Shell", navigation table).
- * `placeholder` items render PhasePlaceholder until their phase is built.
- */
+/** Sidebar navigation (design-system MASTER "Shell", navigation table). */
 
 export type NavRequirement = { kind: "space"; permission: Permission } | { kind: "signed-in" } | { kind: "app"; flag: "auditLog" | "appSettings" };
 
@@ -32,8 +29,6 @@ export interface NavItem {
   path: string;
   scope: "space" | "app";
   requires: NavRequirement;
-  phase: number;
-  placeholder: boolean;
 }
 
 export interface NavGroup {
@@ -41,15 +36,13 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-const space = (key: string, label: string, icon: LucideIcon, path: string, permission: Permission, phase = 1, placeholder = false): NavItem => ({
+const space = (key: string, label: string, icon: LucideIcon, path: string, permission: Permission): NavItem => ({
   key,
   label,
   icon,
   path,
   scope: "space",
   requires: { kind: "space", permission },
-  phase,
-  placeholder,
 });
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -59,8 +52,8 @@ export const NAV_GROUPS: NavGroup[] = [
       space("home", "Home", House, "", "assets.read"),
       space("assets", "Assets", Layers, "/assets", "assets.read"),
       space("history", "History", RotateCcwClock, "/history", "history.read"),
-      space("plans", "Plans", GitPullRequest, "/plans", "assets.read", 2),
-      space("releases", "Releases", Tag, "/releases", "history.read", 2),
+      space("plans", "Plans", GitPullRequest, "/plans", "assets.read"),
+      space("releases", "Releases", Tag, "/releases", "history.read"),
       // Not in the MASTER table: everyone who can see the space can find who holds each role.
       space("roles", "Who can do what", Users, "/roles", "assets.read"),
     ],
@@ -70,18 +63,18 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       space("journals", "Journals", NotebookText, "/journals", "journals.read"),
       space("analysis", "Analysis", ListChecks, "/analysis", "audits.read"),
-      space("audits", "Audits", Microscope, "/audits", "audits.read", 3),
-      space("revisions", "Revisions", GitBranch, "/revisions", "audits.read", 4),
+      space("audits", "Audits", Microscope, "/audits", "audits.read"),
+      space("revisions", "Revisions", GitBranch, "/revisions", "audits.read"),
     ],
   },
   {
     label: "Admin",
     items: [
       space("space-settings", "Space settings", Settings, "/settings", "spaces.manage"),
-      { key: "spaces", label: "All spaces", icon: Folder, path: "/spaces", scope: "app", requires: { kind: "signed-in" }, phase: 1, placeholder: false },
-      { key: "audit-log", label: "Audit log", icon: ScrollText, path: "/audit-log", scope: "app", requires: { kind: "app", flag: "auditLog" }, phase: 1, placeholder: false },
+      { key: "spaces", label: "All spaces", icon: Folder, path: "/spaces", scope: "app", requires: { kind: "signed-in" } },
+      { key: "audit-log", label: "Audit log", icon: ScrollText, path: "/audit-log", scope: "app", requires: { kind: "app", flag: "auditLog" } },
       // Not in the MASTER table: history repositories and role bindings (/settings) need a way in.
-      { key: "app-settings", label: "App settings", icon: SlidersHorizontal, path: "/settings", scope: "app", requires: { kind: "app", flag: "appSettings" }, phase: 1, placeholder: false },
+      { key: "app-settings", label: "App settings", icon: SlidersHorizontal, path: "/settings", scope: "app", requires: { kind: "app", flag: "appSettings" } },
     ],
   },
 ];

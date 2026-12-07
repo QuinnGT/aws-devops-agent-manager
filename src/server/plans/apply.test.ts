@@ -7,7 +7,7 @@ import type { RecordAppliedInput, RecordAppliedResult } from "@/server/sync/engi
 import { type FakeSpace, fixtureSpace } from "@/server/sync/testing/fake-space";
 import { type ApplyDeps, runPlanApply } from "./apply";
 import { runPlanCheck } from "./check";
-import { desiredOf, fakeReader, installWrites, itemRow, liveIndexOf, MemoryPlanStore, planRow } from "./testing";
+import { desiredOf, fakeReader, installWrites, itemRow, liveIndexOf, MemoryPlanStore, planRow } from "./test-support";
 import type { ItemConflict, ItemVerification, PlanItemRow } from "./types";
 
 const policy = getAppPolicy().policy;

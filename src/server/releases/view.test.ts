@@ -3,7 +3,7 @@ import { getAppPolicy } from "@/server/policy";
 import { comparableFromIndex, comparableFromManifest, diffManifests, type IndexRowLike } from "./diff";
 import type { ManifestAsset } from "./manifest";
 import type { RollbackRow } from "./rollback-plan";
-import { buildReleaseTable, connectionBlocksRelease, countAfter, groupRollbackRows, metadataKeyChanges, releaseAnchor, type ChangeRowLike, type ReleaseTableRow } from "./views";
+import { buildReleaseTable, connectionBlocksRelease, countAfter, groupRollbackRows, metadataKeyChanges, releaseAnchor, type ChangeRowLike, type ReleaseTableRow } from "./view";
 
 const policy = getAppPolicy().policy;
 

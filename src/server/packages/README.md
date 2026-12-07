@@ -2,8 +2,10 @@
 
 Pure libraries: no AWS calls, no database, no disk writes (except `readPackageFolder`, which only reads). Plans, package import, revisions and the editor are built on these functions.
 
-- `src/server/packages/`: read a package folder or zip, map it to desired assets, build it, export desired assets back to a package zip.
-- `src/server/validation/`: validate one draft asset, a whole desired asset set, or a package.
+- `src/server/packages/`: read a package folder or zip, map it to desired assets, build it, export desired assets back to a package zip, and validate one draft asset (`validate-asset.ts`), a whole desired asset set (`validate-set.ts`) or a package (`validate-package.ts`).
+- `src/server/validation/`: what the validators share and what other modules import without the package tools: the result types (`types.ts`), asset identity (`identity.ts`) and the metadata schemas (`schemas.ts`).
+
+Imports run one way: `packages` imports `validation`, and `validation` imports nothing from `packages` except the `DesiredAsset` type (in `identity.ts`). Keep it so; a new validator goes in `packages`.
 
 Rules live in policy, not code:
 
@@ -14,7 +16,7 @@ Rules live in policy, not code:
 | `policy/package-layouts.yaml` | Layouts (`instruction-folders`, `instruction-folders-shared`, `agent-space-folders`): where instructions, skills and memory live, or the Agent Space folders and their descriptors, which files are not assets, agent type names, shared sections and their markers, what to do with duplicate names, build steps and package checks |
 | `policy/agent-types.yaml` (foundation) | Agent type IDs; injected into the schemas as `#/$defs/agentType` |
 
-Import from `@/server/packages` and `@/server/validation`.
+There are no index files: import from the file that defines what you need, for example `@/server/packages/read` or `@/server/validation/types`.
 
 ## Core types
 

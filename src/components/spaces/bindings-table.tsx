@@ -1,8 +1,8 @@
 import { User, Users } from "lucide-react";
 import { EmptyState } from "@/components/common/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { FormState } from "@/lib/spaces/form-state";
 import { RemoveBindingButton } from "./binding-forms";
-import type { FormState } from "./form-state";
 import { roleLabel } from "./labels";
 
 export interface BindingTableRow {

@@ -4,7 +4,7 @@ import { getAppPolicy } from "@/server/policy";
 import { spaceSettingsSchema } from "@/server/spaces/settings-schema";
 import { buildPlanReview, CHECK_NOT_STARTED, originLabel, restoredFrom, validationFixText, type SyncedItem } from "./loaders";
 import { roleReasonsFor } from "./service";
-import { itemRow, planRow } from "./testing";
+import { itemRow, planRow } from "./test-support";
 
 const policy = getAppPolicy().policy;
 const space = { id: "s1", alias: "test-space", displayName: "Customer Demo Space", parsedSettings: spaceSettingsSchema.parse({ approvalRequired: false }) };

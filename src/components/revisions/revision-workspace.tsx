@@ -3,12 +3,13 @@
 import { CircleCheck, CirclePlus, CircleX, Download, File, FileText, Folder, FolderOpen, GitBranch, GitPullRequest, Lock, Microscope, PenLine, RotateCcw, Save, Trash2, TriangleAlert, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { Fragment, useCallback, useId, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { DisabledReason } from "@/components/common/disabled-reason";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { formatTime, type ViewerZone } from "@/components/common/time-format";
 import { sortValidation } from "@/components/common/status-words";
+import { useLeaveGuard } from "@/components/common/use-leave-guard";
 import { ValidationList } from "@/components/common/validation-list";
 import { EditorArea } from "@/components/drafts/draft-editor";
 import { measureText } from "@/components/drafts/editor-state";
@@ -25,7 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import type { FileDiff } from "@/server/assets/diff";
-import type { PackageFolder, PageFileMark, SaveFinding } from "@/server/revisions/views";
+import type { PackageFolder, PageFileMark, SaveFinding } from "@/server/revisions/view";
 import type { ValidationResult } from "@/server/validation/types";
 import { AbandonButton, type AbandonRevisionAction } from "./abandon-button";
 import { applyQuickFix, deleteOpenFile, editedFiles, isEdited, markSaved, newFileProblem, renameOpenFile, restoreOpenFile, splitIncident, type OpenFile } from "./editor-state";
@@ -218,26 +219,7 @@ export function RevisionWorkspace(p: RevisionWorkspaceProps) {
   const building = runId !== null;
 
   // Unsaved edits: the browser asks before leaving, and so does a link to another page of the app.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    const click = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || a.target === "_blank" || a.hasAttribute("download") || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      const url = new URL(a.href, window.location.href);
-      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
-      if (!window.confirm("You have unsaved changes in this revision. Leave the page and lose them?")) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-    window.addEventListener("beforeunload", warn);
-    document.addEventListener("click", click, true);
-    return () => {
-      window.removeEventListener("beforeunload", warn);
-      document.removeEventListener("click", click, true);
-    };
-  }, [dirty]);
+  useLeaveGuard(dirty, "You have unsaved changes in this revision. Leave the page and lose them?");
 
   const open = useCallback(
     // `inEditor`: the file is already in the editor's state (a fix just made it), so it isn't read from the branch.

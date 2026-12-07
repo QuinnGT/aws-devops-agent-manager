@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useState, useTransition } from "react";
 import { JobProgress } from "@/components/job-progress";
 import { Button } from "@/components/ui/button";
+import { type FormState, initialFormState } from "@/lib/spaces/form-state";
 import { FieldError } from "./field";
-import { type FormState, initialFormState } from "./form-state";
 import { useSavedToast } from "./use-action-form";
 
 /**

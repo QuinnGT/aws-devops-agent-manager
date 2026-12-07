@@ -18,8 +18,7 @@ The working copy stays on the default branch with a clean tree, so sync keeps co
 | `listTree(ref, dir)` | Files under a folder at a ref, with blob IDs and sizes (`ls-tree -r -l -z`) | any |
 | `readBlobs(ref, paths)` | Many files at a ref in one `cat-file --batch` | any |
 | `diffNameStatus(from, to, dir)` | Added, modified and deleted paths (renames off) | any |
-| `createBranch(branch, commit)` | Create a branch; fails when it exists | worker |
-| `commitToBranch(branch, changes, opts)` | Commit file changes to a branch that is not checked out; repeatable trailers; `expectedHead` guard; null when nothing changed | worker |
+| `commitToBranch(branch, changes, opts)` | Commit file changes to a branch that is not checked out; repeatable trailers; `expectedHead` guard; null when nothing changed. With `createFrom: <commit>` the branch is made by this commit (it starts at that commit; refused when the branch exists) | worker |
 | `pushBranch(branch)` | Push one branch; no-op without a remote or with push off | worker |
 
 The existing `diff(from, to, path)`, `log({ ref })` and `resolveCommit` are used as they are.
@@ -50,7 +49,7 @@ The existing `diff(from, to, path)`, `log({ ref })` and `resolveCommit` are used
 1. live: runs the reconcile sync (`revisions.create.syncBeforeCreate`, the same sync a release of HEAD runs) and reads the assets at the history repository's HEAD; release: reads the assets at the release commit and never syncs;
 2. turns them into package files with the layout (`snapshotsToDesiredAssets`, `exportPackageZip`). When the release was tagged after a plan made from an earlier revision (`releases.plan_id` to `revisions.plan_id`), that revision's package at the planned commit is the export `base`, so README, `evaluation/`, `reference/` (the change record included) and shared section sources carry over while asset files come from the release;
 3. runs the build and validation (`checkPackage` against the live index);
-4. creates the branch at the base commit and commits the package (trailers `Revision-Id`, `Space`), state `open`.
+4. creates the branch and commits the package in one git step (`commitToBranch` with `createFrom` the base commit; trailers `Revision-Id`, `Space`), state `open`. A failure before that step leaves no branch.
 
 With `importId` ("Fix in a revision" on an import): the base is live, the layout is the import's, and the import must be read, not planned, still stored and not held by another revision (`readImportForRevision` in package-io; validation errors don't stop it). `base` records `fromImport` (import ID, file name, SHA-256 and the change ID of the first save) and the label `revisions.create.baseLabels.import`. After step 4 the job reads the stored upload again (SHA-256 checked) and makes the first save with `saveRevisionHandler`: `importOverlayEdits` lays the uploaded files over the first commit by asset (each package asset replaces the files of the base asset with the same source ID, else the same type and key, wherever the base keeps them; assets the package doesn't mention stay; the folder index lists both), with the message and unlinked reason from `revisions.create.importSave`. The diff against the base then shows what the import would change, and the build lists every error by file. A rerun finishes that save (its change ID is fixed in the base). While the revision is creating, open or applied, the import can't make its own plan or be read with another layout (`in-revision`); a failed or abandoned revision gives it back.
 
@@ -96,7 +95,7 @@ Refused (`build-failed`, `plan-open`, `not-open`) unless the latest build passed
 
 ### Release after apply
 
-`plans/hooks.ts` (foundation change) runs registered hooks after the apply job ends with the plan in state `applied`. `revisions/jobs.ts` registers `tagReleaseAfterApply`: for a plan with origin `revision` it calls `requestCreateRelease({ spaceId, name: revisions.release.name, note, commit: plan.resultCommit, planId }, applier)` (a release of a given commit never syncs first), and stores the release ID, name and job run on the revision, state `applied`. A refused release (for example a name taken since) is stored as `releaseError` and audited; the apply stays done. Idempotent on retries.
+`plans/hooks.ts` (foundation change) runs registered hooks after the apply job ends with the plan in state `applied`. `revisions/jobs.ts` registers `tagReleaseAfterApply`: for a plan with origin `revision` it calls `requestCreateRelease({ spaceId, name: revisions.release.name, note, commit: plan.resultCommit, planId }, applier)` (a release of a given commit never syncs first), and stores the release ID, name and job run on the revision, state `applied`. A refused release (for example a name taken since) is stored as `releaseError` and audited; the apply stays done. No release is requested when the apply recorded no commit (`plan.resultCommit` is null) or skipped an item that had a change: the revision then shows `releaseError` ("No release was tagged: ...") and the audit log has a `revision.release` error event. Idempotent on retries.
 
 ### Export
 
@@ -116,4 +115,4 @@ The package at the branch head, zipped under one top folder (`zipPackage`, deter
 
 ## Tests
 
-Unit: `names.test.ts`, `changelog.test.ts`, `plan-input.test.ts`, `states.test.ts`, `to-address.test.ts`, `views.test.ts`, `branch-git.test.ts` (the HistoryRepo branch methods on a real local repository), Integration: `revisions.int.test.ts` and `findings.int.test.ts` (sending findings: refusals, duplicates, saves taking findings off the list, reopened and rejected findings, overlapping requests, the page loaders) against `TEST_DATABASE_URL` with a local history repository under a temporary `DAM_DATA_DIR` (jobs run directly; `enqueue` is mocked).
+Unit: `names.test.ts`, `changelog.test.ts`, `plan-input.test.ts`, `states.test.ts`, `to-address.test.ts`, `view.test.ts`, `branch-git.test.ts` (the HistoryRepo branch methods on a real local repository), Integration: `revisions.int.test.ts`, `release.int.test.ts` (the release after an apply) and `findings.int.test.ts` (sending findings: refusals, duplicates, saves taking findings off the list, reopened and rejected findings, overlapping requests, the page loaders) against `TEST_DATABASE_URL` with a local history repository under a temporary `DAM_DATA_DIR` (jobs run directly; `enqueue` is mocked).

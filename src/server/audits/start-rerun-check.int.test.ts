@@ -18,7 +18,7 @@ import { enqueueReview } from "./jobs";
 import { loadAuditDetail, loadAuditItem, loadAuditList } from "./loaders";
 import { runAuditJob, runReviewItemJob, type RunDeps } from "./run";
 import { createAudit, rerunFailedItems, startAudit } from "./service";
-import { reachableCatalog } from "./testing";
+import { reachableCatalog } from "./test-support";
 import { loadDraftEvidence } from "./ui";
 
 /**

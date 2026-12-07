@@ -6,7 +6,7 @@ import { importReviews } from "@/server/audits/handoff-import";
 import { runAuditJob, type EnqueueReview } from "@/server/audits/run";
 import { createAudit, startAudit } from "@/server/audits/service";
 import { getAudit, profileOf } from "@/server/audits/store";
-import { benchmarkFixture, benchmarkReviews } from "@/server/audits/testing";
+import { benchmarkFixture, benchmarkReviews } from "@/server/audits/test-support";
 import { db } from "@/server/db/client";
 import { audits, jobRuns } from "@/server/db/schema";
 import { testJobContext } from "@/server/jobs/registry";

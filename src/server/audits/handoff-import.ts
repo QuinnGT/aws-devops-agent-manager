@@ -4,7 +4,7 @@ import { recordAuditEvent } from "@/server/audit-log";
 import type { Actor } from "@/server/aws/clients";
 import { openSafeZip, UnsafeZipError, type ZipLimits } from "@/server/journals/zip-safety";
 import type { Policy } from "@/server/policy";
-import { parseLooseJson } from "@/server/review";
+import { parseLooseJson } from "@/server/review/text";
 import { checkCitations } from "@/server/review/citations";
 import { validateOutput } from "@/server/review/validate";
 import type { ReviewRunResult } from "./contract";

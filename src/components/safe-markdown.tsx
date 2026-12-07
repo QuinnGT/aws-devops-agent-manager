@@ -18,6 +18,9 @@ function shiftedHeadings(offset: number): Components {
   return out;
 }
 
+/** Untrusted markdown never loads an image: the viewer's browser would fetch the URL as soon as the page renders. The alt text stays. */
+const withoutImages: Components = { img: ({ alt }) => alt ?? null };
+
 /**
  * Renders untrusted markdown (journal content, asset content, model output).
  * Raw HTML is never rendered (no rehype-raw) and the output is sanitized.
@@ -29,7 +32,7 @@ function shiftedHeadings(offset: number): Components {
 export function SafeMarkdown({ children, className, headingOffset = 0 }: { children: string; className?: string; headingOffset?: number }) {
   return (
     <div className={className ?? "prose prose-sm max-w-none dark:prose-invert"}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]} skipHtml components={headingOffset > 0 ? shiftedHeadings(headingOffset) : undefined}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]} skipHtml components={{ ...(headingOffset > 0 ? shiftedHeadings(headingOffset) : {}), ...withoutImages }}>
         {children}
       </ReactMarkdown>
     </div>

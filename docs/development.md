@@ -117,7 +117,7 @@ pnpm build
 
 Tests sit next to the code they test.
 
-To run the integration tests, create a database you do not mind losing, migrate it, and pass its URL. The tests write to it freely and may empty its tables.
+To run the integration tests, create a database you do not mind losing, migrate it, and pass its URL. The tests write to it freely and empty its tables, so they refuse a database whose name does not start with `dam_`, and they refuse `dam`.
 
 ```sh
 podman compose -f compose.dev.yaml exec postgres createdb -U dam dam_test

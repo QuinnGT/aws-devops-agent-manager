@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # DevOps Agent Manager: conventions for every contributor
 
-DevOps Agent Manager manages an AWS DevOps Agent Space from outside the Operator Web App: assets with a full git history, plans and releases, journal export and analysis, audits, revisions and release verification. Each server module in `src/server/<module>/` has a README that says what it does; read it, and the page file in `design-system/devops-agent-manager/pages/` for a screen, before changing either.
+DevOps Agent Manager manages an AWS DevOps Agent Space from outside the Operator Web App: assets with a full git history, plans and releases, journal export and analysis, audits, revisions and release verification. Where a server module in `src/server/<module>/` has a README, it says what the module does; read it, and the page file in `design-system/devops-agent-manager/pages/` for a screen, before changing either. When you change a module, update its README, or add one if it has none.
 
 ## Stack (pinned, see package.json)
 
@@ -92,6 +92,6 @@ The AI SDK and the Bedrock provider ship their docs in `node_modules/ai/docs/` a
 
 - Follow `design-system/devops-agent-manager/MASTER.md`, then the page file for your route in `design-system/devops-agent-manager/pages/`. A page file wins over MASTER for its screen; this file wins over both. MASTER's "Page index" lists the routes without a page file and the decisions that apply to the audit, revision and verification pages.
 - There are no mockup files in the repository. The page file and MASTER's "Verification" checks are the bar for a finished screen.
-- Use the shared components in `src/components/common/` and `src/components/app-shell/`. Don't create local variants. To extend a shared component, add optional props only. A component used by one route lives in that route's `_components/` folder until a second route needs it.
+- Use the shared components in `src/components/common/` and `src/components/app-shell/`. Don't create local variants. To extend a shared component, add optional props only. Feature components live in `src/components/<feature>/`, even when only one route uses them (for example `src/components/drafts/drafts-table.tsx`, which only the drafts page uses). A route's `_components/` folder holds pieces specific to that route and the routes below it (for example `releases/[name]/_components/release-header.tsx`).
 - Status words for a module's states go in that module's components folder (for example `src/components/audits/words.ts`), in the style of `src/components/plans/words.ts`. Labels come from MASTER and the page file.
 - UI work is done when the MASTER "Verification" checks pass, in addition to the four commands above.

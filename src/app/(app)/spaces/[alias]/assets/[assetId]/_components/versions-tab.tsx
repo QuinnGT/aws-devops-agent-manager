@@ -1,6 +1,7 @@
 import { ArrowRight, Lock } from "lucide-react";
 import Link from "next/link";
-import { ActionButton, type ActionResult } from "@/components/assets/action-button";
+import { ActionButton } from "@/components/assets/action-button";
+import type { MessageResult } from "@/components/common/message-result";
 import { AddReasonButton } from "@/components/assets/add-reason-form";
 import { FileDiffView, ValueChanges } from "@/components/assets/diff-view";
 import { assetTabHref, restoreConfirm } from "@/components/assets/format";
@@ -38,7 +39,7 @@ function Side({ side, label }: { side: CompareSide; label: string }) {
   );
 }
 
-function Compare({ view, restore, canPlan }: { view: AssetPageView; restore: (() => Promise<ActionResult | void>) | null; canPlan: boolean }) {
+function Compare({ view, restore, canPlan }: { view: AssetPageView; restore: (() => Promise<MessageResult | void>) | null; canPlan: boolean }) {
   const c = view.compare;
   if (!c) return null;
   if (!c.ok) {
@@ -193,7 +194,7 @@ export async function VersionsTab({
   /** ?reason=<version>: open the reason form of that version (History's "Add reason" links here) */
   openReason?: number | null;
   /** The "Restore" action bound to one version, when the user may create the plan and the asset can be restored */
-  restoreFor: ((version: number) => () => Promise<ActionResult | void>) | null;
+  restoreFor: ((version: number) => () => Promise<MessageResult | void>) | null;
 }) {
   const { detail, points, entries } = view;
   const restore = view.compare?.ok && restoreFor ? restoreFor(view.compare.from.version) : null;

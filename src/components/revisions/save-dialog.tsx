@@ -13,7 +13,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { SaveFinding } from "@/server/revisions/views";
+import type { SaveFinding } from "@/server/revisions/view";
 import { changelogPreview, groupFindings, lineCounts, preselectedFindings, saveButtonReason, searchFindings, splitIncident, type OpenFile, type UnlinkedRule } from "./editor-state";
 
 export type SaveRevisionAction = (input: {

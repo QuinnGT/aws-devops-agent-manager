@@ -93,6 +93,10 @@ The server refuses to run the dev sign-in bypass on an address that other machin
 
 No identity provider is configured and the bypass is off, so the app rejects every request. For local use, set `AUTH_DEV_BYPASS=true` with `DAM_HOST=127.0.0.1`. For shared use, configure OIDC. See [Configuration](configuration.md#sign-in).
 
+### "The local sign-in bypass answers only requests to 127.0.0.1, localhost or [::1]"
+
+The bypass is on, but the browser used another address, such as the machine's name or `0.0.0.0`. Open the app at <http://127.0.0.1:3000> (or the port you use), or add the address to `DAM_ALLOWED_ORIGINS`. See [Security](security.md#sign-in).
+
 ### Every page answers "Internal Server Error"
 
 Look at the server log. If it shows `PolicyError`, see [Policy](#policy).

@@ -21,9 +21,9 @@ import { plainErrorOf } from "@/server/jobs/error-text";
 import { hasPermission, type DraftRow, type PlanActor, PlanServiceError } from "@/server/plans/types";
 import { getSpaceById, type Space, toAwsConfig } from "@/server/spaces/queries";
 import { assetIdentity } from "@/server/validation/identity";
-import { validateAssetSet } from "@/server/validation/set";
+import { validateAssetSet } from "@/server/packages/validate-set";
 import type { ValidationResult } from "@/server/validation/types";
-import { validateDraftAsset } from "@/server/validation/asset";
+import { validateDraftAsset } from "@/server/packages/validate-asset";
 import { editRulesFor, editViolations, type EditRules, isManagedAsset } from "./rules";
 
 /**
