@@ -27,7 +27,7 @@ If your change touches the database, also run the integration tests against a di
 TEST_DATABASE_URL=<url of a database you can empty> pnpm test:int
 ```
 
-CI runs the same four checks, the integration tests, `pnpm demo:seed` on a fresh database, a container image build, and a secret scan with [gitleaks](https://github.com/gitleaks/gitleaks). A pull request needs all of them green.
+CI runs the same four checks, the integration tests, `pnpm demo:seed` on a fresh database, a container image check, and a secret scan with [gitleaks](https://github.com/gitleaks/gitleaks). The container image check builds the image, runs it as the demo stack, opens its pages in Chrome with `pnpm page-check`, and fails on any CVE in the image that has a fix. A pull request needs all of them green. CI also runs every Monday on `main`, so a newly published CVE shows up in a week with no change.
 
 ## Tests
 
