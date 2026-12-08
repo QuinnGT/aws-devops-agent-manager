@@ -2,6 +2,14 @@
 # https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-managing-assets.html
 # The app names an instruction file "<shortLabel or label> instructions", for
 # example "Global instructions" and "Incident triage instructions".
+#
+# retired: the service stopped accepting new work for the type. Release testing
+# was removed on 2026-12-02: a skill, AGENTS.md or memory store whose only agent
+# type is RELEASE_TESTING is read only and can still be deleted.
+# https://docs.aws.amazon.com/devopsagent/latest/userguide/whats-new.html
+#
+# Code Change Risk Analysis was called release readiness review before
+# 2026-11-17. The asset guide still accepts both IDs.
 agentTypes:
   - { id: GENERIC, label: Global (all agents), shortLabel: Global, primary: true }
   - { id: CHAT, label: Chat }
@@ -10,5 +18,6 @@ agentTypes:
   - { id: INCIDENT_MITIGATION, label: Incident mitigation }
   - { id: INCIDENT_UI, label: Incident UI }
   - { id: PREVENTION, label: Prevention }
-  - { id: RELEASE_READINESS_REVIEW, label: Release readiness review }
-  - { id: RELEASE_TESTING, label: Release testing }
+  - { id: CODE_CHANGE_RISK_ANALYSIS, label: Code Change Risk Analysis }
+  - { id: RELEASE_READINESS_REVIEW, label: Release readiness review (earlier name), shortLabel: Release readiness review }
+  - { id: RELEASE_TESTING, label: Release testing (retired), shortLabel: Release testing, retired: true }

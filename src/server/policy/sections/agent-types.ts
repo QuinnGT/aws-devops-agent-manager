@@ -14,6 +14,12 @@ export const agentTypesSection = defineSection(
           shortLabel: z.string().min(1).optional(),
           /** Shown first in the instruction editor */
           primary: z.boolean().default(false),
+          /**
+           * The service no longer accepts new work for this agent type. Existing
+           * assets still sync and validate, and can be deleted, but the app does
+           * not offer the type for new assets or let an asset target only it.
+           */
+          retired: z.boolean().default(false),
         }),
       )
       .min(1),
