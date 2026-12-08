@@ -6,7 +6,7 @@
 # still reported. Add an entry only for a value that is not a credential, and
 # say why.
 
-title = "DevOps Agent Manager"
+title = "Ops Agent Manager"
 
 [extend]
 useDefault = true
