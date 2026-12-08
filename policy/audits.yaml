@@ -32,16 +32,16 @@ reviewers:
       has approved, such as the Kiro CLI or Claude Code, and import each review. No model
       access from the app is needed.
   devops-agent-chat:
-    label: DevOps Agent chat
+    label: Ops Agent chat
     description: >-
       The app attaches the review files to a chat in this Agent Space and reads the review
-      from the reply. It uses the space's DevOps Agent time instead of Amazon Bedrock. The
+      from the reply. It uses the space's Ops Agent time instead of Amazon Bedrock. The
       chat loads the space's instructions, so a separate reviewer space gives a more
       independent review.
     options:
       modelTier:
         label: Model tier
-        description: The DevOps Agent model tier for the chat.
+        description: The Ops Agent model tier for the chat.
         default: smart
         values:
           - { id: smart, label: Smart, description: "Most thorough. About 2 minutes per review in testing." }
@@ -117,7 +117,7 @@ profiles:
       - { id: customer_trigger, label: Customer trigger context }
       - { id: customer_memory, label: Customer memory or runbook content, changesPackage: true }
       - { id: instructions, label: Instruction and skill package, changesPackage: true }
-      - { id: aws_service, label: DevOps Agent service behavior }
+      - { id: aws_service, label: Ops Agent service behavior }
       - { id: none_feasible, label: No feasible fix }
     findings:
       - kind: diagnosis
@@ -257,7 +257,7 @@ profiles:
       - { id: trigger, label: Trigger context }
       - { id: memory, label: Memory or runbook content, changesPackage: true }
       - { id: instructions, label: Instruction and skill package, changesPackage: true }
-      - { id: aws_service, label: DevOps Agent service behavior }
+      - { id: aws_service, label: Ops Agent service behavior }
       - { id: none_feasible, label: No feasible fix }
     findings:
       - kind: case

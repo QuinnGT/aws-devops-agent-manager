@@ -1,6 +1,6 @@
 Write the "{{sectionTitle}}" section of the report for the audit "{{auditName}}". This section is shared with the customer.
 
-The audit compared {{incidentCount}} DevOps Agent investigations with the confirmed root cause and the benchmark scorecard for each incident. A person reviewed every finding below and accepted it. The tables and the accepted findings below are everything this audit found. Describe only what they show: do not mention an incident, a fix, a rule or a pattern that is not in them, even one you know from another audit.
+The audit compared {{incidentCount}} Ops Agent investigations with the confirmed root cause and the benchmark scorecard for each incident. A person reviewed every finding below and accepted it. The tables and the accepted findings below are everything this audit found. Describe only what they show: do not mention an incident, a fix, a rule or a pattern that is not in them, even one you know from another audit.
 
 Write 150 to 350 words for an engineering reader at the customer:
 

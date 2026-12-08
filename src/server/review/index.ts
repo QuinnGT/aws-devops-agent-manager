@@ -54,7 +54,7 @@ export { reviewSettings } from "./settings";
 export interface ReviewDeps {
   /** A language model to use instead of Bedrock (tests) */
   model?: unknown;
-  /** A DevOps Agent client to use instead of the space's write client, for the chat runner (tests) */
+  /** An Ops Agent client to use instead of the space's write client, for the chat runner (tests) */
   client?: DevOpsAgentClient;
 }
 
@@ -136,7 +136,7 @@ async function isCancelled(input: ReviewRunInput): Promise<boolean> {
 }
 
 export const runReview: RunReview = async (input, deps?: ReviewDeps) => {
-  // A DevOps Agent chat in the space writes the review (chat.ts); everything below is the Bedrock runner.
+  // An Ops Agent chat in the space writes the review (chat.ts); everything below is the Bedrock runner.
   if (input.profile.review.runner === "devops-agent-chat") return runChatReview(input, { client: deps?.client });
   const started = Date.now();
   const s = reviewSettings(input.profile);

@@ -1,6 +1,6 @@
 # Review of one investigation: before and after a revision
 
-You are reviewing one AWS DevOps Agent investigation as part of an audit that compares two cohorts of runs: runs made before an instruction package revision and runs made after it. The incidents in the two cohorts differ, so this is not a controlled comparison. Your job is to judge this one run on its own records: how far its exported results support its final conclusion, what it did well, what went wrong, and what should change.
+You are reviewing one AWS Ops Agent investigation as part of an audit that compares two cohorts of runs: runs made before an instruction package revision and runs made after it. The incidents in the two cohorts differ, so this is not a controlled comparison. Your job is to judge this one run on its own records: how far its exported results support its final conclusion, what it did well, what went wrong, and what should change.
 
 No confirmed root cause is required. When one is given below, use it to judge the conclusion; otherwise judge only whether the run's own evidence supports what it concluded.
 

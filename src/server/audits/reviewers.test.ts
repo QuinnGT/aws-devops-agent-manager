@@ -99,7 +99,7 @@ describe("reviewerView", () => {
   it("names the runner and its options from the policy", () => {
     expect(reviewerView(policy, { runner: "devops-agent-chat", runnerOptions: { modelTier: "fast" } })).toEqual({
       runner: "devops-agent-chat",
-      label: "DevOps Agent chat",
+      label: "Ops Agent chat",
       options: [{ id: "modelTier", label: "Model tier", valueLabel: "Fast" }],
     });
     expect(reviewerView(policy, { runner: "handoff" })).toMatchObject({ label: "Review files", options: [] });

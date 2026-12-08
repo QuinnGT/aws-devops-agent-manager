@@ -72,15 +72,15 @@ describe("asset.json", () => {
 describe("commit authors", () => {
   const domain = "devops-agent-manager.invalid";
   it("uses an email principal as is, and a synthetic email otherwise", () => {
-    expect(authorFor({ source: "app", label: "DevOps Agent Manager", principal: "alex@example.com", cloudTrailEventId: null, planId: "p1", matchedBy: "clientToken" }, domain)).toEqual({
+    expect(authorFor({ source: "app", label: "Ops Agent Manager", principal: "alex@example.com", cloudTrailEventId: null, planId: "p1", matchedBy: "clientToken" }, domain)).toEqual({
       name: "alex@example.com",
       email: "alex@example.com",
     });
     expect(
       authorFor({ source: "cli", label: "CLI or SDK", principal: "arn:aws:iam::111122223333:user/alice", cloudTrailEventId: "e", planId: null, matchedBy: "exact" }, domain),
     ).toEqual({ name: "arn:aws:iam::111122223333:user/alice", email: `arn-aws-iam-111122223333-user-alice@${domain}` });
-    expect(authorFor({ source: "agent", label: "DevOps Agent (no API call recorded)", principal: null, cloudTrailEventId: null, planId: null, matchedBy: "none" }, domain)).toEqual({
-      name: "DevOps Agent (no API call recorded)",
+    expect(authorFor({ source: "agent", label: "Ops Agent (no API call recorded)", principal: null, cloudTrailEventId: null, planId: null, matchedBy: "none" }, domain)).toEqual({
+      name: "Ops Agent (no API call recorded)",
       email: `agent@${domain}`,
     });
   });
@@ -104,7 +104,7 @@ describe("sync policy and scheduling", () => {
   it("loads the sync policy with its defaults", () => {
     const sync = getAppPolicy().policy.sync;
     expect(sync).toMatchObject({ intervalMinutes: 15, reconcileCron: "17 3 * * *", tickCron: "* * * * *", defaultStoreCommitPolicy: "every-version", batchSize: 100 });
-    expect(sync.committer).toEqual({ name: "DevOps Agent Manager sync", email: "sync@devops-agent-manager.invalid" });
+    expect(sync.committer).toEqual({ name: "Ops Agent Manager sync", email: "sync@devops-agent-manager.invalid" });
     expect(sync.commitMessages.metadata).toContain("{name}");
   });
 

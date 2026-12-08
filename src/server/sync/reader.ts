@@ -17,7 +17,7 @@ import { fileSnapshot, safeAssetFilePath } from "./content";
 
 /**
  * Read-only access to one Agent Space's assets for the sync job. Every call
- * goes through the DevOps Agent client passed in (the space's read role).
+ * goes through the Ops Agent client passed in (the space's read role).
  */
 
 export interface LiveAsset {

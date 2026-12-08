@@ -72,7 +72,7 @@ describe("narrative prompts", () => {
     const template = readPolicyFile(policy.dirs, section.prompt!)!;
     const prompt = buildNarrativePrompt({ template, view, section, profile, findings: accepted });
     expect(prompt).toContain('Write the "Summary" section of the report for the audit "Late October low scores".');
-    expect(prompt).toContain("compared 2 DevOps Agent investigations");
+    expect(prompt).toContain("compared 2 Ops Agent investigations");
     expect(prompt).not.toMatch(/\{\{\w+\}\}/);
     expect(prompt).not.toContain("Run metrics");
     expect(prompt).toContain('"incident":"INCIDENT-2"');

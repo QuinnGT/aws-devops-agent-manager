@@ -318,10 +318,10 @@ describe("readiness for a reviewer that is not a Bedrock model", () => {
   });
 
   it("still checks the AWS connection for another runner, but not the model or Bedrock", () => {
-    const chat = { ...input, reviewer: { runner: "devops-agent-chat", label: "DevOps Agent chat" } };
+    const chat = { ...input, reviewer: { runner: "devops-agent-chat", label: "Ops Agent chat" } };
     expect(startBlockedReason(chat)).toBe(CONNECTION_FAILED_REASON);
     expect(startBlockedReason({ ...chat, connectionFailed: false })).toBeNull();
-    expect(readinessRows(chat).find((r) => r.text.startsWith("Reviews by"))).toEqual({ tone: "success", text: "Reviews by DevOps Agent chat", detail: null });
+    expect(readinessRows(chat).find((r) => r.text.startsWith("Reviews by"))).toEqual({ tone: "success", text: "Reviews by Ops Agent chat", detail: null });
   });
 
   it("keeps every Bedrock check when the reviewer is the Bedrock model, or none is given", () => {

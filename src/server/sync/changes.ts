@@ -112,7 +112,7 @@ export function assignKinds(changes: readonly CandidateChange[], hasPriorCommits
   });
 }
 
-/** An attachment whose file name starts with one of the prefixes (a DevOps Agent chat review's temporary file): the sync leaves it out. */
+/** An attachment whose file name starts with one of the prefixes (an Ops Agent chat review's temporary file): the sync leaves it out. */
 export function isIgnoredAttachment(asset: { assetType: string; metadata: Record<string, unknown> }, prefixes: readonly string[]): boolean {
   if (asset.assetType !== "attachment") return false;
   const filename = asset.metadata.filename;

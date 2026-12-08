@@ -73,7 +73,7 @@ export function editRulesFor(policy: RulesPolicy, assetType: string, managed: bo
     reason: locked
       ? status
         ? `${MANAGED_CONTENT_REASON} You can still switch them on or off.`
-        : "DevOps Agent manages this asset, so it can't be changed in this app."
+        : "Ops Agent manages this asset, so it can't be changed in this app."
       : null,
   };
 }
@@ -96,7 +96,7 @@ export function editViolations(rules: EditRules, before: EditState | null, after
     return out;
   }
   if (before === null) {
-    if (rules.managed) out.push(error("managed.create", "This name belongs to an asset managed by DevOps Agent; choose another name.", { assetKey, path: "metadata.name" }));
+    if (rules.managed) out.push(error("managed.create", "This name belongs to an asset managed by Ops Agent; choose another name.", { assetKey, path: "metadata.name" }));
     return out;
   }
   if (!rules.content && before.contentHash !== after.contentHash) {

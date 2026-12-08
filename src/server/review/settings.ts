@@ -28,7 +28,7 @@ export interface ReviewSettings {
   recordAccessPrompt: string;
   /** Reviews written from files (hand-off and chat) */
   files: { systemPrompt: string; recordAccessPrompt: string; recordCharsCap: number };
-  /** Reviews that run as a DevOps Agent chat */
+  /** Reviews that run as an Ops Agent chat */
   chat: { messageTemplate: string; repairPrompt: string; schemaRepairPrompt: string; messageCharsCap: number; attachmentBytesCap: number; attachmentPrefix: string; cancelCheckSeconds: number };
 }
 

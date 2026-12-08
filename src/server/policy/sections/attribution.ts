@@ -22,7 +22,7 @@ export const attributionSection = defineSection(
      * no matching event is labeled unknown and marked provisional instead of agent.
      */
     eventDeliveryDelaySeconds: z.number().int().min(0).default(300),
-    /** Source for a change with no matching write event (the DevOps Agent itself) */
+    /** Source for a change with no matching write event (the Ops Agent itself) */
     noEventSource: noEventSource.default("agent"),
     /** Per asset type override of noEventSource, e.g. agents_md: unknown if the agent cannot edit it */
     noEventSourceByAssetType: z.record(z.string(), noEventSource).default({}),
@@ -80,24 +80,24 @@ export const attributionSection = defineSection(
       .default([]),
     labels: z
       .object({
-        app: z.string().default("DevOps Agent Manager"),
+        app: z.string().default("Ops Agent Manager"),
         console: z.string().default("Operator Web App"),
         cli: z.string().default("CLI or SDK"),
-        agent: z.string().default("DevOps Agent"),
+        agent: z.string().default("Ops Agent"),
         unknown: z.string().default("Unknown"),
       })
       .prefault({}),
     /** Tooltip sentence for a source's chip (SourceBadge), shown in place of the principal */
     notes: z
       .partialRecord(z.enum(["app", "console", "cli", "agent", "unknown"]), z.string().min(1))
-      .default({ agent: "No AWS API call was recorded for this change, so it's shown as made by the DevOps Agent." }),
+      .default({ agent: "No AWS API call was recorded for this change, so it's shown as made by the Ops Agent." }),
     /** Chip text for each source (SourceBadge); `labels` stay the long form shown in tooltips and detail lines */
     shortLabels: z
       .object({
         app: z.string().min(1).default("This app"),
         console: z.string().min(1).default("Web app"),
         cli: z.string().min(1).default("CLI or SDK"),
-        agent: z.string().min(1).default("DevOps Agent"),
+        agent: z.string().min(1).default("Ops Agent"),
         unknown: z.string().min(1).default("Unknown"),
       })
       .prefault({}),

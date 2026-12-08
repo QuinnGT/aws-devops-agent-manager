@@ -17,7 +17,7 @@ const nameDefault = {
   uniqueIgnoringCase: true,
 };
 
-const committerDefault = { name: "DevOps Agent Manager", email: "releases@devops-agent-manager.invalid" };
+const committerDefault = { name: "Ops Agent Manager", email: "releases@devops-agent-manager.invalid" };
 
 const titlesDefault = {
   release: "Restore {spaceAlias} to release {release}",
@@ -34,7 +34,7 @@ const notesDefault = {
   alreadyInactive: "Added after the target and already Inactive, so it is left as it is.",
   removedKeys: "Removes metadata keys added after the target: {keys}.",
   fetched: "Files read from the service because the history repository doesn't hold them: {paths}.",
-  managed: "The DevOps Agent maintains memories in managed stores, so a release restore leaves it as it is. To go back to an older version, restore it from its Versions tab.",
+  managed: "The Ops Agent maintains memories in managed stores, so a release restore leaves it as it is. To go back to an older version, restore it from its Versions tab.",
   notEditable: "Not editable through the app, so a restore leaves it as it is.",
 };
 

@@ -5,8 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DevOps Agent Manager",
-  description: "Manage AWS DevOps Agent Space instructions, skills, memory and journals",
+  title: "Ops Agent Manager",
+  description: "Manage AWS Ops Agent Space instructions, skills, memory and journals",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

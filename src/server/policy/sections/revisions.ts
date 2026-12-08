@@ -35,7 +35,7 @@ const nameDefault = {
   maxLength: 64,
   uniqueIgnoringCase: true,
 };
-const committerDefault = { name: "DevOps Agent Manager", email: "revisions@devops-agent-manager.invalid" };
+const committerDefault = { name: "Ops Agent Manager", email: "revisions@devops-agent-manager.invalid" };
 const createDefault = {
   syncBeforeCreate: true,
   commitMessage: "Start revision {name} of {spaceAlias} from {base}",

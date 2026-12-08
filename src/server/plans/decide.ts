@@ -46,7 +46,7 @@ export interface CheckItemInput {
 export interface CheckContext {
   policy: CheckPolicy;
   deletesEnabled: boolean;
-  /** The asset (or its parent store) is managed by DevOps Agent */
+  /** The asset (or its parent store) is managed by Ops Agent */
   managed: boolean;
   /** Ignore the base: plan against live as it is now (re-check from the conflict callout) */
   rebase?: boolean;
