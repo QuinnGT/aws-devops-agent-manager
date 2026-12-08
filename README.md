@@ -1,6 +1,6 @@
 # Ops Agent Manager
 
-A web app that manages an [AWS Ops Agent Space](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-what-are-devops-agent-spaces.html) (formerly AWS DevOps Agent) from outside the console: a git history of its instructions, skills and memory, reviewed changes, restorable releases, and audits that turn investigations into tracked fixes.
+A web app that manages an [Agent Space](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-what-are-devops-agent-spaces.html) in AWS Ops Agent (formerly AWS DevOps Agent) from outside the console: a git history of its instructions, skills and memory, reviewed changes, restorable releases, and audits that turn investigations into tracked fixes.
 
 > **A community project, not an official AWS product.** AWS does not support or endorse it. It is a stop-gap until the AWS Ops Agent service offers these features itself.
 
