@@ -48,7 +48,7 @@ Both are listed in `jobs.ts` and registered in `src/worker/handlers.ts`.
 
 ## Rules
 
-- Writes to an Agent Space go through a plan, and only the apply job sends them, in the worker, with the write role (`devOpsAgentClient(space, "write", actor)` refuses write mode outside the worker). One documented exception: the DevOps Agent chat review runner creates and deletes its own temporary attachments (`src/server/review/README.md`).
+- Writes to an Agent Space go through a plan, and only the apply job sends them, in the worker, with the write role (`devOpsAgentClient(space, "write", actor)` refuses write mode outside the worker). One documented exception: the Ops Agent chat review runner creates and deletes its own temporary attachments (`src/server/review/README.md`).
 - The database records an item's write state (`writeStartedAt`, the exact metadata sent) before the first AWS write of that item, so a retry sends the same request.
 - Every write call carries a `clientToken` made from the plan item ID and the step number. The sync reads it from CloudTrail to attribute the change to this app.
 - Apply holds the space's sync lock for its whole run, so a sync cannot commit the app's versions as someone else's.

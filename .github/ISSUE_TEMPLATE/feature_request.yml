@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        This project manages an AWS DevOps Agent Space from outside the console. If the AWS DevOps Agent service already offers what you need, use the service.
+        This project manages an AWS Ops Agent Space from outside the console. If the AWS Ops Agent service already offers what you need, use the service.
   - type: textarea
     id: problem
     attributes:

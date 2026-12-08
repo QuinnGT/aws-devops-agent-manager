@@ -43,7 +43,7 @@ Listed in `jobs.ts` and registered in `src/worker/handlers.ts`. Permissions: `au
 |---|---|
 | Postgres | `audits`, `audit_items`, `evidence_docs`, `reviews`, `findings`, `model_calls`, `job_runs` (cancelled with the audit), and the audit log (`audit.create`, `audit.start`, `audit.cancel`, `audit.run.completed`, `finding.accept` and so on). The analyzers module writes `analyzer_runs` |
 | Git | Nothing. The record is committed by `audit-reports` |
-| AWS | Nothing directly. The reviewers call Amazon Bedrock or a DevOps Agent chat (see the review README) |
+| AWS | Nothing directly. The reviewers call Amazon Bedrock or an Ops Agent chat (see the review README) |
 
 ## Rules
 

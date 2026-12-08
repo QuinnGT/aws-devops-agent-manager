@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in DevOps Agent Manager does not work as documented.
+description: Something in Ops Agent Manager does not work as documented.
 labels: [bug]
 body:
   - type: markdown

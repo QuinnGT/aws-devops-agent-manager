@@ -1,4 +1,4 @@
-# AnyCompany DevOps Agent instructions, package v2
+# AnyCompany Ops Agent instructions, package v2
 
 This is the second version of the instruction package for AnyCompany Tickets, a fictional ticket seller used as sample data. It was built after an audit of eight investigations that ran on v1. Each change below answers a failure the audit found.
 

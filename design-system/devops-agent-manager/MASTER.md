@@ -1,4 +1,4 @@
-# DevOps Agent Manager: UI design spec (MASTER)
+# Ops Agent Manager: UI design spec (MASTER)
 
 This is the source of truth for how the app looks and behaves. It describes the "activity console" design: a sidebar shell, a change feed that leads each page, and color reserved for status and source.
 
@@ -143,7 +143,7 @@ These live in `src/components/common/` unless noted. Pages use them as they are.
 Supporting pieces the shared components rely on:
 
 - `FeedItem` in `src/lib/assets/types.ts`: `{ assetId, assetType, name, parentName, version, kind: "created" | "baseline" | "content" | "metadata" | "deleted", source: ChangeSource, principal, at, commit, provisional, hasReason }`, returned by a query in `src/server/assets/` from `asset_changes` joined to `asset_index`.
-- `shortLabels` in `policy/attribution.yaml` and its section schema: `app: This app`, `console: Web app`, `cli: CLI or SDK`, `agent: DevOps Agent`, `unknown: Unknown`. The existing `labels` stay as the long form.
+- `shortLabels` in `policy/attribution.yaml` and its section schema: `app: This app`, `console: Web app`, `cli: CLI or SDK`, `agent: Ops Agent`, `unknown: Unknown`. The existing `labels` stay as the long form.
 - An optional `environment` field (free text such as "Test" or "Production") in `src/server/spaces/settings-schema.ts`. The space switcher shows it under the space name ("Test · us-west-2"), and the home page header uses it. When it is unset, show only the region.
 - shadcn components: `sidebar`, `toggle-group`, `alert-dialog`, `collapsible`.
 
@@ -151,8 +151,8 @@ Supporting pieces the shared components rely on:
 
 | Source | Chip text (policy `shortLabels`) | Icon | Token |
 |---|---|---|---|
-| `agent` | DevOps Agent | Bot | `--src-agent` |
-| `console` | Web app (the long label "Operator Web App" is the DevOps Agent's own web app) | Monitor | `--src-console` |
+| `agent` | Ops Agent | Bot | `--src-agent` |
+| `console` | Web app (the long label "Operator Web App" is the Ops Agent's own web app) | Monitor | `--src-console` |
 | `cli` | CLI or SDK | Terminal | `--src-cli` |
 | `app` | This app | UserCheck | `--src-app` |
 | `unknown` | Unknown | CircleQuestionMark | `--src-unknown` |
@@ -319,7 +319,7 @@ Routes without a page file follow the pattern in this table. The page files cove
 
 ## Decisions not taken
 
-- **A generated indigo palette.** Color stays reserved for status and source. Indigo would also clash with the DevOps Agent chip.
+- **A generated indigo palette.** Color stays reserved for status and source. Indigo would also clash with the Ops Agent chip.
 - **Outfit and Work Sans (Google Fonts).** Builds must work offline.
 - **GSAP page transitions.** Not needed at this motion level, and it would add a dependency.
 - **44 px touch targets.** That is a native mobile rule. For web it points to WCAG's 24 px, which this spec uses.
