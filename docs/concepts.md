@@ -14,13 +14,13 @@ AWS Ops Agent (formerly AWS DevOps Agent) keeps the configuration of an Agent Sp
 | Skills | A folder of files with a `SKILL.md` that holds a name, a description and the steps for a task |
 | Memory stores and Memories | A store groups memories. A memory is one markdown file, for example `services/seat-map-service` in the store `service-catalog` |
 | Custom agents | An agent definition with its own instructions |
-| Test profiles | The target URL and settings of a release test run. The app can edit them |
+| Test profiles | The target URL and settings of a release test run. Release testing was removed on 2026-12-02, so the app shows them and deletes them but does not edit them |
 | Attachments and Feedback | Files attached to the space, and feedback on an investigation. The app shows them and does not edit them |
 | Artifacts | Assets the service lists but does not let you create through the API. The app shows them and does not edit them |
 
 Each asset has a name, metadata, one or more files, a version number that the service raises on every change, and, for skills, memory stores and memories, a status of Active or Inactive.
 
-Four memory stores (`understanding-agent-space`, `chat-tool-use-best-practices`, `monitors` and `reflections`) are managed: the Ops Agent maintains them. A release restore leaves them alone. [`policy/asset-types.yaml`](../policy/asset-types.yaml) holds the asset types, their metadata rules and which of them the app can edit.
+Four memory stores (`understanding-agent-space`, `chat-tool-use-best-practices`, `monitors` and `reflections`) are managed: the Ops Agent maintains them. A release restore leaves them alone. A skill you add from the Skills Catalog also comes from the service. The app lets you switch it Active or Inactive and delete it, but not change its content or settings, and it does not count toward the 200 skill limit. A skill, instruction file or memory store whose only agent type is Release testing (retired) can still be read and deleted. The service stopped accepting writes to it on 2026-12-02, so the app refuses to create or change one. [`policy/asset-types.yaml`](../policy/asset-types.yaml) holds the asset types, their metadata rules and which of them the app can edit.
 
 A space in the app is one registered Agent Space: an alias, an AWS Region, an account, the Agent Space ID, and the AWS access the app uses (a local profile, or a read role and a write role). See [AWS setup](aws-setup.md).
 

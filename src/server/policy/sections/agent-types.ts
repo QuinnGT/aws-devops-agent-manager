@@ -20,6 +20,11 @@ export const agentTypesSection = defineSection(
            * not offer the type for new assets or let an asset target only it.
            */
           retired: z.boolean().default(false),
+          /** The day the service stopped accepting the type (YYYY-MM-DD). The reason shown when a write is refused names it. */
+          retiredOn: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD")
+            .optional(),
         }),
       )
       .min(1),

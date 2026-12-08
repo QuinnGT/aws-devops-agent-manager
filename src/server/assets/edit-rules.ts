@@ -1,4 +1,4 @@
-import { editRulesFor, isManagedAsset, MANAGED_CONTENT_REASON, type EditRules } from "@/server/drafts/rules";
+import { editRulesForAsset, MANAGED_CONTENT_REASON, type EditRules } from "@/server/drafts/rules";
 import type { Policy } from "@/server/policy";
 
 /**
@@ -20,14 +20,14 @@ export interface AssetActionRules {
 export const MANAGED_LOCK_REASON = `${MANAGED_CONTENT_REASON} You can still switch them on or off.`;
 
 export function assetActionRules(
-  policy: Pick<Policy, "assetTypes" | "plans">,
+  policy: Pick<Policy, "assetTypes" | "plans" | "agentTypes">,
   asset: { assetType: string; metadata: Record<string, unknown> },
   nameOf: (assetType: string, assetId: string) => string | undefined,
 ): AssetActionRules {
   const entry = policy.assetTypes.assetTypes[asset.assetType];
-  const managed = isManagedAsset(policy, { assetType: asset.assetType, metadata: asset.metadata }, nameOf);
-  const rules = editRulesFor(policy, asset.assetType, managed);
+  const rules = editRulesForAsset(policy, { assetType: asset.assetType, metadata: asset.metadata }, nameOf);
   const typeEditable = Boolean(entry?.editable);
-  const contentLocked = !typeEditable || rules.content ? null : managed ? MANAGED_LOCK_REASON : (rules.reason ?? "This asset can't be edited in this app.");
+  // A status-only asset carries its own reason; managed memories keep the shared wording.
+  const contentLocked = !typeEditable || rules.content ? null : rules.managed && !rules.statusOnly ? MANAGED_LOCK_REASON : (rules.reason ?? "This asset can't be edited in this app.");
   return { rules, typeEditable, supportsStatus: Boolean(entry?.supportsStatus), contentLocked };
 }
