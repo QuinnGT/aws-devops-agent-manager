@@ -29,6 +29,10 @@ layouts:
     nonAssets: [README.md, "evaluation/**", "reference/**", "enrichment/**", "tools/**"]
     # How this layout writes agent types (STORE.md agent_types). Reading is
     # case-insensitive and also accepts the IDs and the labels in agent-types.yaml.
+    # These names are file text, not screen labels: an export writes them and an
+    # import reads them back. The two older release names keep their plain
+    # spelling (no "(retired)" suffix) so a package written before 2026-12-02
+    # still imports and exports unchanged. The screen labels are in agent-types.yaml.
     agentTypeNames:
       GENERIC: Generic (all agents)
       CHAT: Chat
@@ -37,6 +41,7 @@ layouts:
       INCIDENT_MITIGATION: Incident Mitigation
       INCIDENT_UI: Incident UI
       PREVENTION: Prevention
+      CODE_CHANGE_RISK_ANALYSIS: Code Change Risk Analysis
       RELEASE_READINESS_REVIEW: Release Readiness Review
       RELEASE_TESTING: Release Testing
     # Metadata the files can't carry (skill agent types and status, for example).
@@ -55,6 +60,7 @@ layouts:
         incident-mitigation.md: INCIDENT_MITIGATION
         incident-ui.md: INCIDENT_UI
         chat.md: CHAT
+        code-change-risk-analysis.md: CODE_CHANGE_RISK_ANALYSIS
     skills:
       dir: skills
       mainFile: SKILL.md
@@ -186,6 +192,9 @@ layouts:
         INCIDENT_UI: incident-ui
         CHAT: chat
         PREVENTION: improvement
+        CODE_CHANGE_RISK_ANALYSIS: code-change-risk-analysis
+        # The two older release types keep their folders, so an export of a
+        # space that still has such an asset round-trips.
         RELEASE_READINESS_REVIEW: release-readiness-review
         RELEASE_TESTING: release-testing
       # Export folder for a second asset with the same folder name (the space

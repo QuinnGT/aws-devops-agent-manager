@@ -57,7 +57,7 @@ The form is generated from the asset type's `metadataSchema` in `policy/asset-ty
 | Schema shape | Control |
 |---|---|
 | `status` on a type with `supportsStatus` | `Switch` with its label, "Active" or "Inactive". Help: "Live is <status>. Switching a <type> off doesn't create a new version." when it differs from live |
-| Array of `#/$defs/agentType` | Checkbox group, two columns, labels from `policy/agent-types.yaml` in that file's order |
+| Array of `#/$defs/agentType` | Checkbox group, two columns, labels from `policy/agent-types.yaml` in that file's order. A type marked `retired: true` there (Release testing) is left out, unless the asset has it in live or in the draft: then it is shown with its "(retired)" label so it can be removed. `pickableAgentTypes()` in `src/server/drafts/view.ts` decides. |
 | `#/$defs/description` | `Textarea` with a live count "<n> of 1,024 characters" (max from `limits.descriptionMaxChars`) |
 | Other string | `Input` |
 | Array of strings (`enable_tools`, `tools`) | `Input`; help "Separate values with commas." |

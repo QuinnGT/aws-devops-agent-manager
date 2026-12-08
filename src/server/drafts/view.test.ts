@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { DesiredFile } from "@/server/packages/types";
 import { desiredContentHash } from "@/server/plans/content";
+import { getAppPolicy } from "@/server/policy";
 import { changedParts, mergeFiles } from "./service";
-import { alsoHasDraftNote, draftChange, orderDrafts } from "./view";
+import { agentTypesIn, alsoHasDraftNote, draftChange, orderDrafts, pickableAgentTypes } from "./view";
 
 const file = (path: string, content: string): DesiredFile => ({ path, encoding: "utf8", content });
 const base = { metadata: { name: "verity", status: "ACTIVE", description: "d" }, files: [file("SKILL.md", "a\n")] };
@@ -64,5 +65,37 @@ describe("saving changed files only", () => {
   it("lists the files and metadata keys a save changed, for the audit event", () => {
     expect(changedParts(base, { metadata: { ...base.metadata, status: "INACTIVE" }, files: [file("SKILL.md", "b\n"), file("r.md", "")] })).toEqual({ files: ["SKILL.md", "r.md"], metadataKeys: ["status"] });
     expect(changedParts(base, base)).toEqual({ files: [], metadataKeys: [] });
+  });
+});
+
+describe("pickableAgentTypes (the agent types the draft form offers)", () => {
+  const types = getAppPolicy().policy.agentTypes.agentTypes;
+  const ids = (inUse: string[]) => pickableAgentTypes(types, new Set(inUse)).map((a) => a.id);
+
+  it("leaves a retired type out of the choices, and keeps the others in policy order", () => {
+    expect(types.find((a) => a.id === "RELEASE_TESTING")?.retired).toBe(true);
+    expect(types.filter((a) => a.retired).map((a) => a.id)).toEqual(["RELEASE_TESTING"]);
+    const offered = ids([]);
+    expect(offered).not.toContain("RELEASE_TESTING");
+    expect(offered).toEqual(types.filter((a) => !a.retired).map((a) => a.id));
+    expect(offered).toEqual(expect.arrayContaining(["CODE_CHANGE_RISK_ANALYSIS", "RELEASE_READINESS_REVIEW"]));
+  });
+
+  it("keeps a retired type the asset already has, with its retired label, so it can be seen and removed", () => {
+    const offered = pickableAgentTypes(types, new Set(["RELEASE_TESTING"]));
+    expect(offered.map((a) => a.id)).toEqual(types.map((a) => a.id));
+    expect(offered.find((a) => a.id === "RELEASE_TESTING")?.label).toBe("Release testing (retired)");
+    expect(ids(["INCIDENT_RCA"])).not.toContain("RELEASE_TESTING");
+  });
+});
+
+describe("agentTypesIn", () => {
+  it("reads agent_type and agent_types from every metadata given, so a type removed in the draft stays offered while live has it", () => {
+    const live = { name: "verity", agent_types: ["INCIDENT_RCA", "RELEASE_TESTING"] };
+    const draft = { name: "verity", agent_types: ["INCIDENT_RCA"] };
+    expect([...agentTypesIn(draft, live)].sort()).toEqual(["INCIDENT_RCA", "RELEASE_TESTING"]);
+    expect([...agentTypesIn({ agent_type: "RELEASE_TESTING" }, null, undefined)]).toEqual(["RELEASE_TESTING"]);
+    expect(agentTypesIn({ name: "RELEASE_TESTING", agent_types: [1, null] }).size).toBe(0);
+    expect(agentTypesIn().size).toBe(0);
   });
 });

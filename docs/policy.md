@@ -9,7 +9,7 @@ All files are in [`policy/`](../policy/). Each YAML file is one section, checked
 | File | What it controls |
 |---|---|
 | `roles.yaml` | Roles, their rank, what each may do, and which role inherits from which |
-| `agent-types.yaml` | The agent types and their labels ("Incident triage instructions") |
+| `agent-types.yaml` | The agent types and their labels ("Incident triage instructions"). A type with `retired: true` (Release testing, removed by the service on 2026-12-02) still validates, so existing assets sync and can be deleted, but the editor does not offer it for a new selection |
 | `asset-types.yaml` | Per asset type: metadata schema, name rules, which files, what the app can edit, managed stores |
 | `limits.yaml` | Size and count limits from the AWS Ops Agent guides, and caps for reading uploads |
 | `api.yaml` | AWS call retries, concurrency, role session length, how long a queued job waits before the page warns |
