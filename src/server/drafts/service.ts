@@ -24,7 +24,7 @@ import { assetIdentity } from "@/server/validation/identity";
 import { validateAssetSet } from "@/server/packages/validate-set";
 import type { ValidationResult } from "@/server/validation/types";
 import { validateDraftAsset } from "@/server/packages/validate-asset";
-import { editRulesFor, editViolations, type EditRules, isManagedAsset } from "./rules";
+import { editRulesForAsset, editViolations, type EditRules } from "./rules";
 
 /**
  * Drafts: edits are saved as drafts in the app and do not touch the space
@@ -96,7 +96,7 @@ export function validateDraft(desired: DesiredAsset, ctx: DraftValidationContext
 }
 
 function rulesFor(policy: DraftValidationContext["policy"], desired: Pick<DesiredAsset, "assetType" | "metadata" | "refs">, nameOf: (t: string, id: string) => string | undefined): EditRules {
-  return editRulesFor(policy, desired.assetType, isManagedAsset(policy, desired, nameOf));
+  return editRulesForAsset(policy, desired, nameOf);
 }
 
 async function insertDraft(space: Space, actor: DraftActor, values: Omit<typeof drafts.$inferInsert, "spaceId" | "createdBy" | "updatedBy">): Promise<{ draftId: string; existing: boolean }> {

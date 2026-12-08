@@ -14,6 +14,11 @@ import { sameValue } from "@/server/plans/content";
  * Tested on a test space (2026-11-13): the service accepts content and metadata
  * writes to them, so plans.yaml `managed` allows both by default; each switch
  * can still turn one off.
+ *
+ * Status-only assets are the ones whose metadata matches their type's
+ * `statusOnly.when` (a skill added from the Skills Catalog has skill_type
+ * MANAGED). The service lets only the Active switch change on them, so content
+ * and other metadata are locked whatever plans.yaml says.
  */
 
 /** Why a managed asset's content is locked when plans.yaml turns it off (MANAGED_LOCK_REASON on the asset page reads the same). */
@@ -32,6 +37,8 @@ export interface EditRules {
   /** Metadata other than status */
   metadata: boolean;
   status: boolean;
+  /** The type's `statusOnly` rule matched: `reason` says why only the Active switch can change */
+  statusOnly: boolean;
   /** Plain reason when something is locked */
   reason: string | null;
 }
@@ -56,17 +63,47 @@ export function isManagedAsset(policy: Pick<Policy, "assetTypes">, asset: Pick<D
   return false;
 }
 
-export function editRulesFor(policy: RulesPolicy, assetType: string, managed: boolean): EditRules {
+/**
+ * The plain reason an asset can change only its Active switch: the type's
+ * `statusOnly.reason` when the asset's metadata matches `statusOnly.when`, else
+ * null. Pass the metadata the asset has now (live, or the draft's base), not
+ * the edited one, so a draft can't unlock the asset by changing the key the
+ * rule reads.
+ */
+export function statusOnlyReason(policy: Pick<Policy, "assetTypes">, asset: Pick<DesiredAsset, "assetType" | "metadata">): string | null {
+  const rule = policy.assetTypes.assetTypes[asset.assetType]?.statusOnly;
+  if (!rule) return null;
+  const matches = Object.entries(rule.when).every(([key, values]) => {
+    const v = asset.metadata[key];
+    return typeof v === "string" && values.includes(v);
+  });
+  return matches ? rule.reason : null;
+}
+
+/** The edit rules of one asset: managed and status-only checks included. `asset.metadata` is what the asset has now. */
+export function editRulesForAsset(policy: RulesPolicy, asset: Pick<DesiredAsset, "assetType" | "metadata" | "refs">, lookupName: NameLookup): EditRules {
+  return editRulesFor(policy, asset.assetType, isManagedAsset(policy, asset, lookupName), statusOnlyReason(policy, asset));
+}
+
+/** `statusOnly`: the reason from statusOnlyReason, or null when the asset's metadata doesn't match the type's rule. */
+export function editRulesFor(policy: RulesPolicy, assetType: string, managed: boolean, statusOnly: string | null = null): EditRules {
   const entry = policy.assetTypes.assetTypes[assetType];
-  if (!entry) return { editable: false, managed, content: false, metadata: false, status: false, reason: `Asset type ${assetType} has no entry in asset-types.yaml.` };
-  if (!entry.editable) return { editable: false, managed, content: false, metadata: false, status: false, reason: `${entry.label} assets can't be edited in this app.` };
-  if (!managed) return { editable: true, managed, content: true, metadata: true, status: entry.supportsStatus, reason: null };
+  const none = { managed, statusOnly: false, content: false, metadata: false, status: false };
+  if (!entry) return { ...none, editable: false, reason: `Asset type ${assetType} has no entry in asset-types.yaml.` };
+  if (!entry.editable) return { ...none, editable: false, reason: `${entry.label} assets can't be edited in this app.` };
   const m = policy.plans.managed;
+  if (statusOnly !== null) {
+    // The service allows only the switch; plans.yaml can still turn it off for a managed asset.
+    const status = entry.supportsStatus && (!managed || m.allowStatusSwitch);
+    return { ...none, editable: status, statusOnly: true, status, reason: statusOnly };
+  }
+  if (!managed) return { editable: true, managed, statusOnly: false, content: true, metadata: true, status: entry.supportsStatus, reason: null };
   const status = entry.supportsStatus && m.allowStatusSwitch;
   const locked = !m.allowContentEdit || !m.allowMetadataEdit;
   return {
     editable: status || m.allowContentEdit || m.allowMetadataEdit,
     managed,
+    statusOnly: false,
     content: m.allowContentEdit,
     metadata: m.allowMetadataEdit,
     status,

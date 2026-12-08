@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getAppPolicy } from "@/server/policy";
 import { loadPolicyFromDirs } from "@/server/policy/loader";
-import { editRulesFor, editViolations, isManagedAsset } from "./rules";
+import { editRulesFor, editRulesForAsset, editViolations, isManagedAsset, statusOnlyReason } from "./rules";
 
 const policy = getAppPolicy().policy;
 const STORE_ID = "ki-63edd778-1a7a-483f-8b18-479742a15a04";
@@ -58,6 +58,47 @@ describe("test profiles", () => {
     expect(editViolations(rules, null, state, "test_profile:api-smoke").map((r) => r.code)).toEqual(["edit.not-allowed"]);
     expect(editViolations(rules, state, { ...state, contentHash: "h2" }, "test_profile:api-smoke").map((r) => r.code)).toEqual(["edit.not-allowed"]);
     expect(editViolations(rules, state, state, "test_profile:api-smoke")).toEqual([]);
+  });
+});
+
+describe("skills from the Skills Catalog (skill_type MANAGED)", () => {
+  const CATALOG_REASON = "This skill comes from the Skills Catalog, so only its Active switch can change.";
+  const catalog = { name: "aws-cost-review", description: "Use when reviewing cost.", agent_types: ["GENERIC"], skill_type: "MANAGED", status: "ACTIVE" };
+  const before = { metadata: catalog, contentHash: "h1" };
+
+  it("are recognized by their skill_type, in the type that declares the rule", () => {
+    expect(statusOnlyReason(policy, { assetType: "skill", metadata: catalog })).toBe(CATALOG_REASON);
+    expect(statusOnlyReason(policy, { assetType: "skill", metadata: { ...catalog, skill_type: "USER" } })).toBeNull();
+    expect(statusOnlyReason(policy, { assetType: "skill", metadata: { name: "x" } })).toBeNull();
+    expect(statusOnlyReason(policy, { assetType: "memory_store", metadata: { skill_type: "MANAGED" } })).toBeNull();
+  });
+
+  it("allow only the Active switch", () => {
+    const rules = editRulesForAsset(policy, { assetType: "skill", metadata: catalog }, names);
+    expect(rules).toMatchObject({ editable: true, managed: false, statusOnly: true, content: false, metadata: false, status: true, reason: CATALOG_REASON });
+    expect(editViolations(rules, before, { ...before, metadata: { ...catalog, status: "INACTIVE" } }, "skill:aws-cost-review")).toEqual([]);
+  });
+
+  it("refuse a content change and a metadata change, with the catalog reason", () => {
+    const rules = editRulesForAsset(policy, { assetType: "skill", metadata: catalog }, names);
+    const content = editViolations(rules, before, { ...before, contentHash: "h2" }, "skill:aws-cost-review");
+    expect(content.map((r) => [r.level, r.code, r.message])).toEqual([["error", "managed.content", CATALOG_REASON]]);
+    const description = editViolations(rules, before, { ...before, metadata: { ...catalog, description: "Changed." } }, "skill:aws-cost-review");
+    expect(description.map((r) => [r.level, r.code, r.path, r.message])).toEqual([["error", "managed.metadata", "metadata.description", CATALOG_REASON]]);
+    const unlock = editViolations(rules, before, { ...before, metadata: { ...catalog, skill_type: "USER" } }, "skill:aws-cost-review");
+    expect(unlock.map((r) => [r.code, r.path])).toEqual([["managed.metadata", "metadata.skill_type"]]);
+  });
+
+  it("leave ordinary skills editable", () => {
+    expect(editRulesForAsset(policy, { assetType: "skill", metadata: { ...catalog, skill_type: "USER" } }, names)).toMatchObject({ statusOnly: false, content: true, metadata: true, status: true, reason: null });
+  });
+
+  it("keep the switch under plans.yaml when the asset is also managed", () => {
+    const p = loadPolicyFromDirs([`${process.env.DAM_POLICY_DIR}`]).policy;
+    const off = { ...p, plans: { ...p.plans, managed: { allowStatusSwitch: false, allowContentEdit: true, allowMetadataEdit: true } } };
+    // Not managed by name: plans.yaml `managed` doesn't apply, the switch stays on
+    expect(editRulesFor(off, "skill", false, CATALOG_REASON)).toMatchObject({ editable: true, status: true, content: false });
+    expect(editRulesFor(off, "skill", true, CATALOG_REASON)).toMatchObject({ editable: false, status: false, content: false, reason: CATALOG_REASON });
   });
 });
 

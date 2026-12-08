@@ -22,7 +22,7 @@ import { getSpaceById, type Space, toAwsConfig } from "@/server/spaces/queries";
 import { mainFileOf } from "@/server/packages/validate-asset";
 import { resolvedSchema, type JsonSchema } from "@/server/validation/schemas";
 import { errorsOf, warningsOf, type ValidationResult } from "@/server/validation/types";
-import { editRulesFor, type EditRules, isManagedAsset } from "./rules";
+import { editRulesForAsset, type EditRules } from "./rules";
 import { desiredFromSnapshot, getDraft, listDrafts, validateDraft } from "./service";
 import { alsoHasDraftNote, type DraftChange, draftChange, orderDrafts } from "./view";
 
@@ -146,7 +146,7 @@ export async function loadDraftEditor(spaceId: string, draftId: string, viewer: 
   const desired = draft.desired;
   const entry = policy.assetTypes.assetTypes[draft.assetType];
   const base = draft.baseMetadata ? { metadata: draft.baseMetadata, contentHash: draft.baseContentHash ?? "" } : null;
-  const rules = editRulesFor(policy, draft.assetType, isManagedAsset(policy, base ? { assetType: draft.assetType, metadata: base.metadata, refs: desired.refs } : desired, nameOf));
+  const rules = editRulesForAsset(policy, base ? { assetType: draft.assetType, metadata: base.metadata, refs: desired.refs } : desired, nameOf);
   const validation = validateDraft(desired, { policy, live, base, rules });
   const plan = draft.planId ? await dbPlanStore.getPlan(draft.planId) : null;
 
@@ -492,7 +492,7 @@ export async function loadDraftEditorPage(spaceId: string, assetId: string, view
       const index = new IdentityIndex(policy, live);
       const desired = desiredFromSnapshot(policy, { assetId, assetType: ix.assetType, metadata: against.metadata, files: against.files.map((f) => ({ path: f.path, sha256: f.sha256, size: f.size, encoding: f.encoding, ...(f.content !== null ? { content: f.content } : {}) })) }, index);
       const lookupName = (t: string, id: string) => live.find((a) => a.assetId === id && a.assetType === t)?.name;
-      const rules = editRulesFor(policy, ix.assetType, isManagedAsset(policy, desired, lookupName));
+      const rules = editRulesForAsset(policy, desired, lookupName);
       const base = { metadata: against.metadata, contentHash: snapshotContentHash({ files: against.files.map((f) => ({ path: f.path, sha256: f.sha256, size: f.size, encoding: f.encoding, ...(f.content !== null ? { content: f.content } : {}) })) }) };
       fresh = {
         desired,

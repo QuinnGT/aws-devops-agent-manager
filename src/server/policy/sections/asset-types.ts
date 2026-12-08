@@ -35,6 +35,13 @@ const countRule = z.object({
   exclude: z.record(z.string(), z.array(z.string())).default({}),
 });
 
+const statusOnlyRule = z.object({
+  /** Metadata key -> values. The rule applies to an asset whose metadata holds one of the listed values for every key (for example skill_type MANAGED) */
+  when: z.record(z.string(), z.array(z.string()).min(1)).refine((w) => Object.keys(w).length > 0, "needs at least one key"),
+  /** Plain reason shown when a change other than the Active switch is refused */
+  reason: z.string().min(1),
+});
+
 const frontmatterRule = z.object({
   mode: z.enum(["required", "required-for-zip", "optional", "forbidden"]).default("optional"),
   /** Level for a missing (required) or present (forbidden) frontmatter block */
@@ -64,6 +71,8 @@ const assetTypeEntry = z.object({
   supportsStatus: z.boolean().default(false),
   /** Editable in v1 (false for managed or service-owned types) */
   editable: z.boolean().default(true),
+  /** Assets whose metadata matches `when` can change only the Active switch (`supportsStatus` must be on) */
+  statusOnly: statusOnlyRule.optional(),
   /** Names of service-managed assets of this type (labeled "Managed" in the UI; plans.yaml `managed` says what plans may change on them) */
   managedNames: z.array(z.string()).default([]),
   /** Identity template: metadata keys and reference names in braces, for example "{memoryStore}/{name}" */
@@ -99,6 +108,9 @@ export const assetTypesSection = defineSection(
           } catch (e) {
             ctx.addIssue({ code: "custom", path: ["assetTypes", type, kind], message: `not a valid JSON Schema: ${(e as Error).message}` });
           }
+        }
+        if (entry.statusOnly && !entry.supportsStatus) {
+          ctx.addIssue({ code: "custom", path: ["assetTypes", type, "statusOnly"], message: "statusOnly needs supportsStatus: true, because the Active switch is the one change it allows" });
         }
         const refNames = new Set(entry.references.map((r) => r.ref));
         for (const r of entry.references) {

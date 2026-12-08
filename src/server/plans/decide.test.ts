@@ -71,4 +71,34 @@ describe("skills from the Skills Catalog (skill_type MANAGED)", () => {
     expect(r.change).toBe("status");
     expect(r.metadataDiff).toEqual([{ key: "status", kind: "changed", before: "ACTIVE", after: "INACTIVE" }]);
   });
+
+  it("refuses a content change, with the catalog reason", () => {
+    const r = upsert(catalog({}, [md("SKILL.md", "# Edited\n")]), liveOf(catalog()));
+    expect(errorCodes(r)).toEqual(["managed.content"]);
+    expect(r.validation[0]!.message).toBe("This skill comes from the Skills Catalog, so only its Active switch can change.");
+  });
+
+  it("refuses a description change", () => {
+    const r = upsert(catalog({ description: "Use when reviewing something else." }), liveOf(catalog()));
+    expect(errorCodes(r)).toEqual(["managed.metadata"]);
+    expect(r.validation[0]!.path).toBe("metadata.description");
+  });
+
+  it("judges the skill by its live metadata, so a draft can't unlock it by changing skill_type", () => {
+    const r = upsert(catalog({ skill_type: "USER", description: "Edited." }), liveOf(catalog()));
+    expect(errorCodes(r)).toEqual(["managed.metadata", "managed.metadata"]);
+    expect(r.validation.map((v) => v.path)).toEqual(["metadata.description", "metadata.skill_type"]);
+  });
+
+  it("deletes a catalog skill", () => {
+    const r = remove("skill", "aws-cost-review", liveOf(catalog()));
+    expect(r).toMatchObject({ change: "delete", writeSteps: [{ op: "DeleteAsset" }] });
+    expect(errorCodes(r)).toEqual([]);
+  });
+
+  it("leaves an ordinary skill editable", () => {
+    const user = catalog({ skill_type: "USER" });
+    expect(errorCodes(upsert(catalog({ skill_type: "USER", description: "Edited." }), liveOf(user)))).toEqual([]);
+  });
 });
+

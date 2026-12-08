@@ -11,7 +11,7 @@ Rules live in policy, not code:
 
 | File | What it holds |
 |---|---|
-| `policy/asset-types.yaml` | Per asset type: JSON Schema for `metadata` (errors), an optional warning schema, a create-only schema, identity template, references, count limits, file limits, frontmatter rules, plus the UI keys (`label`, `content`, `mainFile`, `supportsStatus`, `editable`, `managedNames`) |
+| `policy/asset-types.yaml` | Per asset type: JSON Schema for `metadata` (errors), an optional warning schema, a create-only schema, identity template, references, count limits, file limits, frontmatter rules, plus the UI keys (`label`, `content`, `mainFile`, `supportsStatus`, `editable`, `managedNames`, and `statusOnly`: assets whose metadata matches a condition, such as a skill with `skill_type` MANAGED, can change only the Active switch) |
 | `policy/limits.yaml` | Sizes and counts from the asset, instruction and memory guides, extra name patterns, and the caps for reading uploads (`packageRead`) |
 | `policy/package-layouts.yaml` | Layouts (`instruction-folders`, `instruction-folders-shared`, `agent-space-folders`): where instructions, skills and memory live, or the Agent Space folders and their descriptors, which files are not assets, agent type names, shared sections and their markers, what to do with duplicate names, build steps and package checks |
 | `policy/agent-types.yaml` (foundation) | Agent type IDs; injected into the schemas as `#/$defs/agentType` |
