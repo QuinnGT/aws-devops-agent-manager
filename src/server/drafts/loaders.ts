@@ -24,7 +24,7 @@ import { resolvedSchema, type JsonSchema } from "@/server/validation/schemas";
 import { errorsOf, warningsOf, type ValidationResult } from "@/server/validation/types";
 import { editRulesFor, type EditRules, isManagedAsset } from "./rules";
 import { desiredFromSnapshot, getDraft, listDrafts, validateDraft } from "./service";
-import { alsoHasDraftNote, type DraftChange, draftChange, orderDrafts } from "./view";
+import { agentTypesIn, alsoHasDraftNote, type DraftChange, draftChange, orderDrafts, pickableAgentTypes } from "./view";
 
 /**
  * Page loaders: the drafts list and the draft editor (content,
@@ -529,7 +529,7 @@ export async function loadDraftEditorPage(spaceId: string, assetId: string, view
       .map((d) => ({ id: d.id, author: d.createdBy, authorName: nameOf(d.createdBy), baseVersion: d.baseVersion, updatedAt: d.updatedAt })),
     liveSource,
     policy: {
-      agentTypes: policy.agentTypes.agentTypes.map((a) => ({ id: a.id, label: a.label })),
+      agentTypes: pickableAgentTypes(policy.agentTypes.agentTypes, agentTypesIn(editor?.desired.metadata, editor?.against?.metadata, fresh?.desired.metadata, fresh?.against.metadata)),
       descriptionMaxChars: policy.limits.descriptionMaxChars,
       agentsMdMaxBytes: policy.limits.agentsMdMaxBytes,
       agentsMdRecommendedLines: policy.limits.agentsMdRecommendedLines,
