@@ -1,4 +1,4 @@
-# AnyCompany DevOps Agent instructions, package v1
+# AnyCompany Ops Agent instructions, package v1
 
 This is the first version of the instruction package for AnyCompany Tickets, a fictional ticket seller used as sample data. It was live from the first week of the pilot until release v2 replaced it. It uses the plain instruction folders layout: `instructions/`, `skills/` and `memory/`, with `reference/` beside them.
 

@@ -1,4 +1,4 @@
-# AnyCompany DevOps Agent: global instructions
+# AnyCompany Ops Agent: global instructions
 
 These rules apply to every agent in this space. The agent-specific files add to them and never relax them.
 
