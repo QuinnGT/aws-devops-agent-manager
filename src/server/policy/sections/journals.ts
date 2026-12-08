@@ -82,7 +82,7 @@ export const journalsSection = defineSection(
     /** Choices offered by the export form. The API accepts other values too. */
     selection: z
       .object({
-        taskTypes: z.array(z.string()).default(["INVESTIGATION", "EVALUATION", "RELEASE_READINESS_REVIEW", "RELEASE_TESTING", "SYSTEM_LEARNING"]),
+        taskTypes: z.array(z.string()).default(["INVESTIGATION", "EVALUATION", "CODE_CHANGE_RISK_ANALYSIS", "RELEASE_READINESS_REVIEW", "RELEASE_TESTING", "SYSTEM_LEARNING"]),
         statuses: z
           .array(z.string())
           .default([
