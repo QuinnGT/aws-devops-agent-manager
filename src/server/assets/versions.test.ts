@@ -146,6 +146,7 @@ describe("asset action rules (drafts edit rules)", () => {
 
   it("marks types the app can't edit, and instructions without the Active switch", () => {
     expect(assetActionRules(policy, { assetType: "artifact", metadata: {} }, nameOf)).toMatchObject({ typeEditable: false, contentLocked: null });
+    expect(assetActionRules(policy, { assetType: "test_profile", metadata: { name: "api-smoke" } }, nameOf)).toMatchObject({ typeEditable: false, supportsStatus: false });
     expect(assetActionRules(policy, { assetType: "agents_md", metadata: { agent_type: "GENERIC" } }, nameOf)).toMatchObject({ typeEditable: true, supportsStatus: false });
   });
 });

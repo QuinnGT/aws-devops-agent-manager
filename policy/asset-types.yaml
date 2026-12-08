@@ -58,7 +58,7 @@ assetTypes:
     # Zip uploads take name and description from the SKILL.md frontmatter.
     frontmatter: { mode: required-for-zip, mirror: { name: name, description: description } }
     counts:
-      - { limit: maxUserSkills, exclude: { skill_type: [LEARNED] } }
+      - { limit: maxUserSkills, exclude: { skill_type: [LEARNED, MANAGED] } }
     metadataSchema:
       type: object
       required: [name, description, agent_types]
@@ -78,7 +78,8 @@ assetTypes:
           if: { contains: { const: GENERIC } }
           then: { maxItems: 1 }
           x-hint: Choose one or more agent types. GENERIC (all agents) can't be combined with other agent types.
-        skill_type: { enum: [USER, LEARNED] }
+        # MANAGED: the service sets it on skills added from the Skills Catalog (2026-11-16).
+        skill_type: { enum: [USER, LEARNED, MANAGED] }
         status:
           enum: [ACTIVE, INACTIVE]
           x-hint: Use ACTIVE or INACTIVE (uppercase).
@@ -91,7 +92,7 @@ assetTypes:
       properties:
         skill_type:
           const: USER
-          x-hint: The API creates only USER skills. LEARNED is reserved for skills the agent writes.
+          x-hint: The API creates only USER skills. LEARNED is reserved for skills the agent writes, and MANAGED for skills added from the Skills Catalog.
 
   memory_store:
     label: Memory store
@@ -226,10 +227,13 @@ assetTypes:
           minimum: 0
           x-hint: The file size in bytes.
 
+  # Release testing was removed on 2026-12-02: test profiles can no longer be created,
+  # so the app keeps them read only. Sync, the asset tab and delete still work.
   test_profile:
     label: Test profile
     noun: { one: test profile, other: test profiles }
     content: single-file
+    editable: false
     identity: "{name}"
     metadataSchema:
       type: object

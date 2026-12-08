@@ -57,6 +57,14 @@ describe("validateDraftAsset: metadata schemas", () => {
     expect(run(skill({ skill_type: "LEARNED" }, undefined, { assetId: "ki-1" }))).toEqual([]);
   });
 
+  it("accepts MANAGED on an existing skill and names the catalog when it is sent on create", () => {
+    // The service sets MANAGED on skills added from the Skills Catalog and rejects it in a create request.
+    expect(run(skill({ skill_type: "MANAGED" }, undefined, { assetId: "ki-1" }))).toEqual([]);
+    const r = run(skill({ skill_type: "MANAGED" }));
+    expect(errors(r)).toEqual(["error metadata.create metadata.skill_type"]);
+    expect(r[0]!.message).toMatch(/MANAGED for skills added from the Skills Catalog/);
+  });
+
   it("checks agents_md agent_type, main file and frontmatter", () => {
     expect(errors(run(asset("agents_md", { agent_type: "NOPE" }, [md("AGENTS.md", "# x\n")])))).toEqual(["error metadata.schema metadata.agent_type"]);
     expect(errors(run(asset("agents_md", { agent_type: "GENERIC" }, [md("README.md", "# x\n")])))).toEqual(["error file.main-missing AGENTS.md"]);

@@ -153,6 +153,13 @@ describe("rollback of a release or commit", () => {
     expect(built.problems).toEqual([]);
   });
 
+  it("leaves test profiles as they are: release testing was removed", () => {
+    const profile = { name: "api-smoke", test_agent_type: "releaseApiTesting", target_url: "https://example.com" };
+    const { skipped, restore } = classifyRollback({ scope: "space", targets: [target("TP", "test_profile", profile)], current: [current("TP", "test_profile", "api-smoke", { ...profile, target_url: "https://example.org" })], policy });
+    expect(restore).toEqual([]);
+    expect(skipped).toMatchObject([{ assetId: "TP", assetType: "test_profile", reason: "not-editable" }]);
+  });
+
   it("orders items so stores and skills come before the memories and agents that refer to them", () => {
     const { built } = run();
     const types = built.items.map((i) => i.desired.assetType);

@@ -49,3 +49,15 @@ describe("managed assets", () => {
     expect(editViolations(md, before, { metadata: { agent_type: "GENERIC", status: "INACTIVE" }, contentHash: "b" }, "k").map((r) => r.code)).toEqual(["edit.status"]);
   });
 });
+
+describe("test profiles", () => {
+  it("are read only: release testing was removed on 2026-12-02", () => {
+    const rules = editRulesFor(policy, "test_profile", false);
+    expect(rules).toMatchObject({ editable: false, content: false, metadata: false, status: false, reason: "Test profile assets can't be edited in this app." });
+    const state = { metadata: { name: "api-smoke", target_url: "https://example.com" }, contentHash: "h1" };
+    expect(editViolations(rules, null, state, "test_profile:api-smoke").map((r) => r.code)).toEqual(["edit.not-allowed"]);
+    expect(editViolations(rules, state, { ...state, contentHash: "h2" }, "test_profile:api-smoke").map((r) => r.code)).toEqual(["edit.not-allowed"]);
+    expect(editViolations(rules, state, state, "test_profile:api-smoke")).toEqual([]);
+  });
+});
+
