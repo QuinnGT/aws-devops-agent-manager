@@ -3,9 +3,10 @@
 # The app names an instruction file "<shortLabel or label> instructions", for
 # example "Global instructions" and "Incident triage instructions".
 #
-# retired: the service stopped accepting new work for the type. Release testing
-# was removed on 2026-12-02: a skill, AGENTS.md or memory store whose only agent
-# type is RELEASE_TESTING is read only and can still be deleted.
+# retired: the service stopped accepting new work for the type, and retiredOn is
+# the day it stopped (the refusal reason names it). Release testing was removed
+# on 2026-12-02: a skill, AGENTS.md or memory store whose only agent type is
+# RELEASE_TESTING is read only and can still be deleted.
 # https://docs.aws.amazon.com/devopsagent/latest/userguide/whats-new.html
 #
 # Code Change Risk Analysis was called release readiness review before
@@ -20,4 +21,4 @@ agentTypes:
   - { id: PREVENTION, label: Prevention }
   - { id: CODE_CHANGE_RISK_ANALYSIS, label: Code Change Risk Analysis }
   - { id: RELEASE_READINESS_REVIEW, label: Release readiness review (earlier name), shortLabel: Release readiness review }
-  - { id: RELEASE_TESTING, label: Release testing (retired), shortLabel: Release testing, retired: true }
+  - { id: RELEASE_TESTING, label: Release testing (retired), shortLabel: Release testing, retired: true, retiredOn: "2026-12-02" }
