@@ -149,4 +149,3 @@ describe("assets whose only agent type is retired (release testing, removed on 2
     expect(errorCodes(upsert(md1, liveOf(md1)))).toEqual([]);
   });
 });
-
