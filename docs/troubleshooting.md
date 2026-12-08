@@ -206,9 +206,9 @@ No model is built in. Pick one on "New audit", or ask an Admin to set a default 
 
 These are limits of the profile in [`policy/audits.yaml`](../policy/audits.yaml): `stepLimit`, `timeoutSeconds` and `outputSchema`. Rerun the review first. If it keeps happening, try a more capable model, or raise `stepLimit` in an overlay. See [Policy](policy.md#audit-profiles-and-prompts).
 
-### "AWS refused the request: the space's write role isn't allowed to run a DevOps Agent chat"
+### "AWS refused the request: the space's write role isn't allowed to run an Ops Agent chat"
 
-A review with the reviewer **DevOps Agent chat** starts a chat in the space and sends it a message. The identity the worker uses for writes needs `aidevops:CreateChat` and `aidevops:SendMessage` on the Agent Space, and `aidevops:CreateAsset` and `aidevops:DeleteAsset` for the two temporary attachments. Add [`chat-review-policy.json`](iam/chat-review-policy.json) to the write role, or deploy the CloudFormation template with `AllowChatReviews=true`, and rerun the review. See [DevOps Agent chat reviews](aws-setup.md#devops-agent-chat-reviews).
+A review with the reviewer **Ops Agent chat** starts a chat in the space and sends it a message. The identity the worker uses for writes needs `aidevops:CreateChat` and `aidevops:SendMessage` on the Agent Space, and `aidevops:CreateAsset` and `aidevops:DeleteAsset` for the two temporary attachments. Add [`chat-review-policy.json`](iam/chat-review-policy.json) to the write role, or deploy the CloudFormation template with `AllowChatReviews=true`, and rerun the review. See [Ops Agent chat reviews](aws-setup.md#ops-agent-chat-reviews).
 
 ### "The review files are ... together" or "The review message is ... characters"
 
@@ -224,8 +224,8 @@ The chat wanted to run something that needs a person's approval. A review only r
 
 ### Attachments named `dam-review-...` stay in the space
 
-The worker deletes them when a review ends. If the worker was stopped in the middle or a delete failed, the files stay. The worker log names each file it could not delete. Delete them in the DevOps Agent console or with `DeleteAsset`. They start with `dam-review-`, and the sync does not record them.
+The worker deletes them when a review ends. If the worker was stopped in the middle or a delete failed, the files stay. The worker log names each file it could not delete. Delete them in the Ops Agent console or with `DeleteAsset`. They start with `dam-review-`, and the sync does not record them.
 
-### A review with the DevOps Agent chat times out
+### A review with the Ops Agent chat times out
 
 The audit profile's `timeoutSeconds` covers the whole review, including both attachments, the chat and the reply. A review took about 2 minutes in testing. Check that the profile's timeout is above that. When the app stops waiting it closes the connection and deletes the attachments. Whether the service then stops the chat's work was not tested, so check the space's usage if reviews time out often.

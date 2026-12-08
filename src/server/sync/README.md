@@ -64,4 +64,4 @@ Listed in `jobs.ts` and registered in `src/worker/handlers.ts`. Releases, revisi
 - The cursor moves only after the run's changes are committed and recorded.
 - Deletions are committed only by a reconcile, and not past the delete guard.
 - A change is committed once. The apply records its own versions, and the sync skips versions already in `asset_changes`.
-- Review attachments (`dam-review-` files from the DevOps Agent chat runner) never reach git. Keep `ignoredAttachmentPrefixes` in step with the review profile's `attachmentPrefix`.
+- Review attachments (`dam-review-` files from the Ops Agent chat runner) never reach git. Keep `ignoredAttachmentPrefixes` in step with the review profile's `attachmentPrefix`.

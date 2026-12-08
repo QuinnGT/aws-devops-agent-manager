@@ -6,7 +6,7 @@ Contents: [Agent Space assets](#agent-space-assets), [History and sync](#history
 
 ## Agent Space assets
 
-AWS DevOps Agent keeps the configuration of an Agent Space as [assets](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-managing-assets.html). The app shows them in the console's words:
+AWS Ops Agent (formerly AWS DevOps Agent) keeps the configuration of an Agent Space as [assets](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-managing-assets.html). The app shows them in the console's words:
 
 | In the app | What it is |
 |---|---|
@@ -20,7 +20,7 @@ AWS DevOps Agent keeps the configuration of an Agent Space as [assets](https://d
 
 Each asset has a name, metadata, one or more files, a version number that the service raises on every change, and, for skills, memory stores and memories, a status of Active or Inactive.
 
-Four memory stores (`understanding-agent-space`, `chat-tool-use-best-practices`, `monitors` and `reflections`) are managed: the DevOps Agent maintains them. A release restore leaves them alone. [`policy/asset-types.yaml`](../policy/asset-types.yaml) holds the asset types, their metadata rules and which of them the app can edit.
+Four memory stores (`understanding-agent-space`, `chat-tool-use-best-practices`, `monitors` and `reflections`) are managed: the Ops Agent maintains them. A release restore leaves them alone. [`policy/asset-types.yaml`](../policy/asset-types.yaml) holds the asset types, their metadata rules and which of them the app can edit.
 
 A space in the app is one registered Agent Space: an alias, an AWS Region, an account, the Agent Space ID, and the AWS access the app uses (a local profile, or a read role and a write role). See [AWS setup](aws-setup.md).
 
@@ -48,9 +48,9 @@ Every change shows who made it. The source comes from CloudTrail, which records 
 | Source | Meaning |
 |---|---|
 | This app | A plan this app applied. The app sends a client token with each write and matches it to the CloudTrail event |
-| Web app | The DevOps Agent's [Operator Web App](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-what-is-a-devops-agent-web-app.html). Matched by the role name pattern in `policy/attribution.yaml` |
+| Web app | The Ops Agent's [Operator Web App](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-what-is-a-devops-agent-web-app.html). Matched by the role name pattern in `policy/attribution.yaml` |
 | CLI or SDK | A write event from any other principal |
-| DevOps Agent | A version with no matching write call. The app shows it as made by the agent, because CloudTrail recorded no API call for it |
+| Ops Agent | A version with no matching write call. The app shows it as made by the agent, because CloudTrail recorded no API call for it |
 | Unknown | The lookup failed, the change is older than CloudTrail keeps, or the event has not arrived yet |
 
 CloudTrail's `LookupEvents` covers [the last 90 days and allows two requests per second per account and Region](https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_LookupEvents.html). The app uses one request per second. A change that is only a few minutes old and has no event yet is marked provisional, and a later sync attributes it again.
@@ -116,7 +116,7 @@ An **audit** reviews a set of investigations and turns what it finds into change
 3. **Review.** The reviewer reads the prompt, the analyzer results, the ground truth and the journal's records, and returns a structured result: for the benchmark profile, one **Diagnosis** (primary failure mode, whether the cause was within reach, near miss, scorecard fairness) and a list of **Fix** findings, each with an owner. How the reviewer reads the records depends on the kind:
    - **Amazon Bedrock model.** The app sends the investigation to the model, which uses tools that read only that investigation's records, up to the profile's step limit.
    - **Review files.** The app writes a folder for each investigation (the reviewer's instructions, the brief, every record, the output schema, a manifest and a README). You run the folders with an agent your company has approved, such as the Kiro CLI or Claude Code, which writes a `review.json` beside them. You import the reviews as a zip of the folders, or one `review.json` with its `manifest.json` on an investigation's page, and type who or what wrote them. The app needs no model access for this. The files hold journal text from your Agent Space, so a person with the Viewer role can download them, and each download and import is written to the audit log (**Audit log** in the sidebar, for Admins). A review made from an older version of the journal, or for another audit, is refused with the reason.
-   - **DevOps Agent chat.** The app attaches the same review files to a chat in an Agent Space and reads the review from the reply.
+   - **Ops Agent chat.** The app attaches the same review files to a chat in an Agent Space and reads the review from the reply.
 4. **Citation check.** Every record the review cites (`R3`, with a quote) is checked against the journal, whichever reviewer wrote it. A quote that is not in that record is flagged. An imported review must also match the output schema before it is stored.
 5. **Findings.** Each finding starts as Proposed. On the audit's Findings tab, a list of findings and the selected finding side by side, a person accepts, edits or rejects it. The detail shows the whole finding, its evidence (each cited record with the quoted text and whether the check found it) and who decided. **Edit** saves the changed fields and accepts the finding, and **Change decision** reopens a decided one. Every change records who made it.
 6. **What happens next.** Each finding says where it goes. A diagnosis is recorded and counted in the report. A fix whose owner changes the instruction package (a memory or an instruction, `changesPackage` in the profile's `fixOwners`) is a **package fix**: **Add to revision…** puts it on an open revision's to-address list, or starts a revision with it, and the finding then links to each revision it went to, with that revision's plan and release. Any other fix is an action for the people its owner names, listed in the report. A rejected finding is left out. Accepting a fix does not apply it, and a fix in a revision is only queued: it reaches the agent after someone edits the files in the revision, saves, and applies the revision's plan. Nothing in the Agent Space changes until then. The audit page names the revisions still waiting, and warns when accepted package fixes are in no revision. That warning doesn't stop you saving the audit record: a person may decide a fix won't be made.

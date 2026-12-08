@@ -8,9 +8,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# DevOps Agent Manager: conventions for every contributor
+# Ops Agent Manager: conventions for every contributor
 
-DevOps Agent Manager manages an AWS DevOps Agent Space from outside the Operator Web App: assets with a full git history, plans and releases, journal export and analysis, audits, revisions and release verification. Where a server module in `src/server/<module>/` has a README, it says what the module does; read it, and the page file in `design-system/devops-agent-manager/pages/` for a screen, before changing either. When you change a module, update its README, or add one if it has none.
+Ops Agent Manager manages an AWS Ops Agent Space from outside the Operator Web App: assets with a full git history, plans and releases, journal export and analysis, audits, revisions and release verification. Where a server module in `src/server/<module>/` has a README, it says what the module does; read it, and the page file in `design-system/devops-agent-manager/pages/` for a screen, before changing either. When you change a module, update its README, or add one if it has none.
 
 ## Stack (pinned, see package.json)
 

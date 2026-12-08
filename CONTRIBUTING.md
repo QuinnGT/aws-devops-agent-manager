@@ -1,6 +1,6 @@
 # Contributing
 
-DevOps Agent Manager is a community project. It is not an official AWS product. Contributions are welcome under the [MIT license](LICENSE).
+Ops Agent Manager is a community project. It is not an official AWS product. Contributions are welcome under the [MIT license](LICENSE).
 
 To report a security problem, follow [SECURITY.md](SECURITY.md) and do not open a public issue.
 

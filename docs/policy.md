@@ -11,7 +11,7 @@ All files are in [`policy/`](../policy/). Each YAML file is one section, checked
 | `roles.yaml` | Roles, their rank, what each may do, and which role inherits from which |
 | `agent-types.yaml` | The agent types and their labels ("Incident triage instructions") |
 | `asset-types.yaml` | Per asset type: metadata schema, name rules, which files, what the app can edit, managed stores |
-| `limits.yaml` | Size and count limits from the AWS DevOps Agent guides, and caps for reading uploads |
+| `limits.yaml` | Size and count limits from the AWS Ops Agent guides, and caps for reading uploads |
 | `api.yaml` | AWS call retries, concurrency, role session length, how long a queued job waits before the page warns |
 | `history-layout.yaml` | Where each asset, release manifest, audit and revision lives in the history repository |
 | `sync.yaml` | Sync interval and schedule, memory store commit policies, commit messages, reconcile safety |

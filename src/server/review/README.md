@@ -21,7 +21,7 @@ The runner is `review.runner` in the audit's profile snapshot, chosen on the aud
 | File | What it does |
 |---|---|
 | `index.ts` | The Bedrock runner: one `generateText` run with tools and structured output, a step limit, a timeout and cancellation between steps. On the last allowed step the tools are withdrawn and the model writes its answer from what it has read |
-| `chat.ts` | The DevOps Agent chat runner |
+| `chat.ts` | The Ops Agent chat runner |
 | `text.ts` | Helpers both runners use: JSON from an answer wrapped in a markdown fence or other text, and error messages with credentials removed |
 | `prompt.ts`, `blocks.ts` | The system prompt, the brief with its placeholders filled, the output schema and a SHA-256 of the three (`promptDigest`). Journal text, ground truth and analyzer output go inside delimited blocks |
 | `settings.ts` | The profile's review settings with the reviewer's defaults filled in |

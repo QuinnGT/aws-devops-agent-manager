@@ -2,7 +2,7 @@
 
 Today the app runs on one computer: an engineer's laptop, signed in as a local administrator and reachable from that computer only. This page lists what is planned next. Nothing here has a date.
 
-The project is a stop-gap until the AWS DevOps Agent service offers these features. When the service covers one of them, the matching part of this app will point to the service instead.
+The project is a stop-gap until the AWS Ops Agent service offers these features. When the service covers one of them, the matching part of this app will point to the service instead.
 
 ## Self-hosting
 
@@ -32,7 +32,7 @@ Ideas that are not decided. They may change shape or be dropped. Nothing is bein
 ## Built from earlier ideas
 
 - **Audit reviews by a coding agent on your own computer.** An audit can use the **Review files** reviewer: the app writes a folder for each investigation, you run it with an agent your company has approved (the Kiro CLI or Claude Code, for example), and you import the reviews. The same schema check and citation check apply, and each review records who or what wrote it ([Concepts](concepts.md#audits), [Audit without Bedrock](getting-started.md#audit-without-bedrock)).
-- **The DevOps Agent chat reviewer.** An audit can also attach the review files to a chat in an Agent Space and read the review from the reply.
+- **The Ops Agent chat reviewer.** An audit can also attach the review files to a chat in an Agent Space and read the review from the reply.
 
 ## Ideas and requests
 

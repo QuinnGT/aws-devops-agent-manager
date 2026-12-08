@@ -1,8 +1,8 @@
 # Getting started
 
-DevOps Agent Manager runs on your computer, in containers. One script, `scripts/stack.sh`, builds the image and starts everything. This page covers the demo, running against your own Agent Space, and everyday operation.
+Ops Agent Manager runs on your computer, in containers. One script, `scripts/stack.sh`, builds the image and starts everything. This page covers the demo, running against your own Agent Space, and everyday operation.
 
-This is not an official AWS project. It manages an AWS DevOps Agent Space from outside the console.
+This is not an official AWS project. It manages an AWS Ops Agent Space from outside the console.
 
 ## Before you start
 
@@ -65,7 +65,7 @@ What does not work in the demo is everything that calls AWS. A sync, **Test conn
 
 You need:
 
-1. An AWS DevOps Agent Space, and its Agent Space ID, Region and AWS account ID.
+1. An AWS Ops Agent Space, and its Agent Space ID, Region and AWS account ID.
 2. AWS credentials that can read the space (and write to it, if you want to apply plans). [AWS setup](aws-setup.md) lists the permissions and ships the policy documents.
 3. The AWS CLI, version 2.9.6 or later, signed in the way you normally sign in to AWS. The script uses it to get credentials for the containers. Read [AWS credentials in containers](#aws-credentials-in-containers) for what it does and for the Okta cases.
 
