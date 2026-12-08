@@ -9,7 +9,7 @@ export default async function SignInPage() {
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-sm space-y-4 rounded-lg border p-6">
-        <h1 className="text-xl font-semibold">DevOps Agent Manager</h1>
+        <h1 className="text-xl font-semibold">Ops Agent Manager</h1>
         {oidc ? (
           <SignInButton providerId={oidc.providerId} />
         ) : env().devBypass ? (

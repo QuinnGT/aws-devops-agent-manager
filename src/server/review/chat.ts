@@ -19,7 +19,7 @@ import { parseLooseJson, safeErrorMessage } from "./text";
 import { validateOutput } from "./validate";
 
 /**
- * The DevOps Agent chat review runner (runner "devops-agent-chat"): one review
+ * The Ops Agent chat review runner (runner "devops-agent-chat"): one review
  * of one investigation, written by a chat in the audited Agent Space instead of
  * a Bedrock model.
  *
@@ -65,7 +65,7 @@ const APPROVAL_TYPE = /approv|interrupt/i;
 const APPROVAL_FIELDS = /"(?:interruptId|approvalId)"/;
 
 export interface ChatDeps {
-  /** A DevOps Agent client to use instead of the space's write client (tests) */
+  /** An Ops Agent client to use instead of the space's write client (tests) */
   client?: DevOpsAgentClient;
   /** Where a note goes that is not part of the result, such as an attachment that could not be deleted */
   log?: (message: string, extra?: Record<string, unknown>) => void;
@@ -138,7 +138,7 @@ export function sizeProblem(files: ReviewFiles, message: string, s: ReviewSettin
   const c = s.chat;
   if (message.length > c.messageCharsCap) {
     return (
-      `The review message is ${message.length} characters, and a DevOps Agent chat accepts at most ${c.messageCharsCap}. ` +
+      `The review message is ${message.length} characters, and an Ops Agent chat accepts at most ${c.messageCharsCap}. ` +
       `It holds the reviewer system prompt (${s.files.systemPrompt}), the output schema (${s.outputSchema}) and the chat template (${c.messageTemplate}). ` +
       `Shorten one of them.`
     );
@@ -234,7 +234,7 @@ function failureText(e: unknown, run: Run | null): string {
       return NO_CREDENTIALS_SENTENCE;
     case "access-denied": {
       const action = deniedAction(e);
-      return `AWS refused the request: the space's write role isn't allowed to run a DevOps Agent chat${action ? ` (${action})` : ""}. See the chat review permissions in docs/aws-setup.md. ${errorDetail(e)}`;
+      return `AWS refused the request: the space's write role isn't allowed to run an Ops Agent chat${action ? ` (${action})` : ""}. See the chat review permissions in docs/aws-setup.md. ${errorDetail(e)}`;
     }
     default:
       return `The chat call failed: ${safeErrorMessage(e)}`;

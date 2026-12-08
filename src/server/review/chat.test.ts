@@ -274,7 +274,7 @@ describe("runChatReview", () => {
       serve([replyEvents(answerJson())]);
       const r = await run({ profile: chatProfile({ chat: { messageCharsCap: 1000 } }) });
       expect(r.state).toBe("failed");
-      expect(r.error).toMatch(/^The review message is \d+ characters, and a DevOps Agent chat accepts at most 1000\./);
+      expect(r.error).toMatch(/^The review message is \d+ characters, and an Ops Agent chat accepts at most 1000\./);
       expect(r.error).toContain("prompts/reviewer-system-files.md");
       expect(agent.calls()).toHaveLength(0);
     });
@@ -419,7 +419,7 @@ describe("runChatReview", () => {
       agent.on(CreateChatCommand).rejects(Object.assign(new Error("User: arn:aws:sts::111122223333:assumed-role/DevOpsAgentManagerWrite/x is not authorized to perform: aidevops:CreateChat"), { name: "AccessDeniedException" }));
       const r = await run();
       expect(r.state).toBe("failed");
-      expect(r.error).toMatch(/^AWS refused the request: the space's write role isn't allowed to run a DevOps Agent chat \(aidevops:CreateChat\)\. See the chat review permissions in docs\/aws-setup\.md\./);
+      expect(r.error).toMatch(/^AWS refused the request: the space's write role isn't allowed to run an Ops Agent chat \(aidevops:CreateChat\)\. See the chat review permissions in docs\/aws-setup\.md\./);
       expect(names().filter((n) => n === "DeleteAssetCommand")).toHaveLength(2);
     });
 

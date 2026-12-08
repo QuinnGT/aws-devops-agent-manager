@@ -12,10 +12,10 @@ describe("attribution policy", () => {
     expect(p.lookupEvents.requestsPerSecond).toBeLessThanOrEqual(2);
     expect(p.events.writeEventNames).toEqual(["CreateAsset", "UpdateAsset", "CreateAssetFile", "UpdateAssetFile", "DeleteAssetFile", "DeleteAsset"]);
     expect(p.rolePatterns[0]).toEqual({ pattern: "DevOpsAgentRole-WebappAdmin-*", match: "roleName", source: "console", label: "Operator Web App" });
-    expect(p.labels.agent).toBe("DevOps Agent");
+    expect(p.labels.agent).toBe("Ops Agent");
     // The chip agrees with the long label "Operator Web App" in the detail line.
     expect(p.shortLabels.console).toBe("Web app");
-    expect(p.notes.agent).toBe("No AWS API call was recorded for this change, so it's shown as made by the DevOps Agent.");
+    expect(p.notes.agent).toBe("No AWS API call was recorded for this change, so it's shown as made by the Ops Agent.");
   });
 
   it("fills nested defaults when the attribution file is empty", () => {

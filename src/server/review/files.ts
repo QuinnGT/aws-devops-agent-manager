@@ -6,7 +6,7 @@ import type { ReviewSettings } from "./settings";
 
 /**
  * Review files: one investigation's review as files instead of tool calls, for a
- * reviewer outside the app (hand-off) or a DevOps Agent chat with the files
+ * reviewer outside the app (hand-off) or an Ops Agent chat with the files
  * attached. The brief is the same policy template as the Bedrock review, filled
  * in "files" mode, so {{record_access}} points to records.md.
  *

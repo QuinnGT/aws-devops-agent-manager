@@ -258,7 +258,7 @@ export async function buildHistoryFixture(repo: HistoryRepo, assets: FixtureAsse
       ],
       {
         message: `${a.assetType} ${name}: version ${v.version} (${v.changeKind})`,
-        author: { name: v.principal ?? "DevOps Agent", email: "agent@devops-agent.invalid" },
+        author: { name: v.principal ?? "Ops Agent", email: "agent@devops-agent.invalid" },
         committer,
         date: new Date(v.updatedAt),
         trailers: {

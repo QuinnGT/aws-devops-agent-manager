@@ -131,7 +131,7 @@ describe("attributeChanges source rules", () => {
     const res = await attributeChanges([c8, c9], deps({ findPlanItemByClientToken: find }));
     expect(res.get(attributionKey(c8))).toEqual({
       source: "app",
-      label: "DevOps Agent Manager",
+      label: "Ops Agent Manager",
       principal: "a@example.com",
       cloudTrailEventId: "app1",
       planId: "plan-1",
@@ -165,8 +165,8 @@ describe("attributeChanges source rules", () => {
     });
     expect(await attributeOne(change({ assetId: A, serviceVersion: 23 }, "2026-11-03T18:38:34.000Z", CREATED))).toEqual({
       source: "agent",
-      label: "DevOps Agent",
-      principal: "DevOps Agent",
+      label: "Ops Agent",
+      principal: "Ops Agent",
       cloudTrailEventId: null,
       planId: null,
       matchedBy: "none",

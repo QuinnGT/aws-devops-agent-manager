@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start, stop and inspect DevOps Agent Manager in containers (Podman, or Docker).
+# Start, stop and inspect Ops Agent Manager in containers (Podman, or Docker).
 #   ./scripts/stack.sh help
 # Runs on macOS and Linux, and on Windows inside WSL2. Written for bash 3.2 (the macOS default).
 set -euo pipefail
@@ -594,7 +594,7 @@ cmd_up() {
   fi
   wait_for_app real "$REAL_PROJECT" "http://127.0.0.1:$port/" 180
   say ""
-  say "DevOps Agent Manager is running at http://127.0.0.1:$port (this computer only)."
+  say "Ops Agent Manager is running at http://127.0.0.1:$port (this computer only)."
   say "Next: register your Agent Space in the app. Leave its 'AWS profile' field empty${profile:+, or enter $profile}. See docs/getting-started.md."
   if [ "$AWS_MODE" = bridge ]; then
     say "Check the AWS credentials with './scripts/stack.sh status'. If your AWS sign-in ends, run './scripts/stack.sh login'."

@@ -18,10 +18,10 @@ export function TypeBadge({ label }: { label: string }) {
   );
 }
 
-/** "Managed store" (or "Managed") with a lock, when policy marks the asset or its store as managed by DevOps Agent. */
+/** "Managed store" (or "Managed") with a lock, when policy marks the asset or its store as managed by Ops Agent. */
 export function ManagedBadge({ managed, compact = false }: { managed: ManagedLabel; compact?: boolean }) {
   if (!managed.managed) return null;
-  const detail = managed.via === "store" ? `In the managed store ${managed.storeName ?? ""}`.trim() : "Managed by DevOps Agent";
+  const detail = managed.via === "store" ? `In the managed store ${managed.storeName ?? ""}`.trim() : "Managed by Ops Agent";
   return (
     <Tooltip>
       <TooltipTrigger asChild>

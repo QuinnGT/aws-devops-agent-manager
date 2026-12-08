@@ -56,7 +56,7 @@ export const accountIdSchema = z.preprocess(trimmed, z.string().regex(ACCOUNT_RE
 
 export const agentSpaceIdSchema = z.preprocess(
   trimmed,
-  z.string().regex(AGENT_SPACE_ID_RE, "Enter the Agent Space ID shown in the DevOps Agent console."),
+  z.string().regex(AGENT_SPACE_ID_RE, "Enter the Agent Space ID shown in the Ops Agent console."),
 );
 
 export const roleArnSchema = z

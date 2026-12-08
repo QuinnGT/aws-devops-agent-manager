@@ -33,7 +33,7 @@ function entry(version: number | null, updatedAt: string, over: Partial<HistoryE
     commitHash: hash,
     changeKind: "content",
     source: "agent",
-    sourceLabel: "DevOps Agent",
+    sourceLabel: "Ops Agent",
     principal: null,
     cloudTrailEventId: null,
     planId: null,

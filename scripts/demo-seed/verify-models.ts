@@ -1,6 +1,6 @@
 /**
  * Demo seed for the model screens: the release Verification
- * tab and the model fields in Space settings. No AWS calls: the DevOps Agent
+ * tab and the model fields in Space settings. No AWS calls: the Ops Agent
  * and CloudTrail clients are mocked in this process (aws-sdk-client-mock),
  * the Agent Space serves sample package v1 (sample-data/packages/v1), and the
  * jobs run in this process against those mocks.

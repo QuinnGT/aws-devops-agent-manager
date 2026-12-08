@@ -19,7 +19,7 @@ memoryReads:
   # Keys of a tool call's input that hold a requested path.
   filePathKeys:
     - file_path
-  # A path counts as a memory path when it contains this text (the DevOps Agent mounts memories here).
+  # A path counts as a memory path when it contains this text (the Ops Agent mounts memories here).
   memoryPathMarker: /aidevops/memory
   # A tool result saying a file was not found. Group 1 is the path.
   fileNotFound: 'FileNotFoundError - file not found: (\S+)'

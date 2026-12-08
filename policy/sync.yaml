@@ -17,7 +17,7 @@ defaultStoreCommitPolicy: every-version
 storeCommitPolicies: {}
 
 committer:
-  name: DevOps Agent Manager sync
+  name: Ops Agent Manager sync
   email: sync@devops-agent-manager.invalid
 # Authors without an email (role sessions, IAM ARNs, the agent) get
 # <principal-slug>@<syntheticEmailDomain>.
@@ -42,7 +42,7 @@ reconcile:
   maxAgeHours: 25
 
 # Attachments whose file name starts with one of these are left out of history.
-# A DevOps Agent chat review attaches its review files to the space for a few
+# An Ops Agent chat review attaches its review files to the space for a few
 # minutes (audit profile review.chat.attachmentPrefix; keep the two in step).
 ignoredAttachmentPrefixes:
   - dam-review-
