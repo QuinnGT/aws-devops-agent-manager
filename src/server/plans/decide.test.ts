@@ -102,3 +102,51 @@ describe("skills from the Skills Catalog (skill_type MANAGED)", () => {
   });
 });
 
+describe("assets whose only agent type is retired (release testing, removed on 2026-12-02)", () => {
+  const skill = (agentTypes: string[], over: Record<string, unknown> = {}, files = [md("SKILL.md", "# Release test\n")], assetId?: string) =>
+    asset("skill", "release-test", { name: "release-test", description: "Use when testing a release.", agent_types: agentTypes, status: "ACTIVE", ...over }, files, assetId);
+  const instructions = (agentType: string, assetId?: string) => asset("agents_md", agentType, { agent_type: agentType, status: "ACTIVE" }, [md("AGENTS.md", "# Rules\n")], assetId);
+  const store = (agentTypes: string[], assetId?: string) => asset("memory_store", "rt-store", { name: "rt-store", description: "Notes.", agent_types: agentTypes, status: "ACTIVE" }, [md("README.md", "# Notes\n")], assetId);
+
+  it("refuses to create a skill, an AGENTS.md or a memory store with only that agent type", () => {
+    for (const d of [skill(["RELEASE_TESTING"]), instructions("RELEASE_TESTING"), store(["RELEASE_TESTING"])]) {
+      const r = upsert(d, null);
+      expect(errorCodes(r), d.assetType).toContain("edit.retired-agent-type");
+      expect(r.validation.find((v) => v.code === "edit.retired-agent-type")!.message).toMatch(/can't be created or changed\. You can still delete it\.$/);
+    }
+  });
+
+  it("refuses an update to such an asset", () => {
+    const live = liveOf(skill(["RELEASE_TESTING"], {}, undefined, "ki-rt"));
+    expect(errorCodes(upsert(skill(["RELEASE_TESTING"], {}, [md("SKILL.md", "# Edited\n")], "ki-rt"), live))).toEqual(["edit.retired-agent-type"]);
+    expect(errorCodes(upsert(skill(["RELEASE_TESTING"], { status: "INACTIVE" }, undefined, "ki-rt"), live))).toEqual(["edit.retired-agent-type"]);
+    // Moving a live skill onto only the retired type is a write the service refuses too.
+    const generic = liveOf(skill(["GENERIC"], {}, undefined, "ki-rt"));
+    expect(errorCodes(upsert(skill(["RELEASE_TESTING"], {}, undefined, "ki-rt"), generic))).toEqual(["edit.retired-agent-type"]);
+  });
+
+  it("allows an asset that also names another agent type", () => {
+    expect(errorCodes(upsert(skill(["RELEASE_TESTING", "INCIDENT_RCA"]), null))).toEqual([]);
+    expect(errorCodes(upsert(store(["RELEASE_TESTING", "CHAT"]), null))).toEqual([]);
+    const live = liveOf(skill(["RELEASE_TESTING", "INCIDENT_RCA"], {}, undefined, "ki-rt"));
+    expect(errorCodes(upsert(skill(["RELEASE_TESTING", "INCIDENT_RCA"], {}, [md("SKILL.md", "# Edited\n")], "ki-rt"), live))).toEqual([]);
+  });
+
+  it("deletes such an asset", () => {
+    for (const d of [skill(["RELEASE_TESTING"], {}, undefined, "ki-rt"), store(["RELEASE_TESTING"], "ki-rt")]) {
+      const r = remove(d.assetType, d.key, liveOf(d));
+      expect(r).toMatchObject({ change: "delete", writeSteps: [{ op: "DeleteAsset" }] });
+      expect(errorCodes(r)).toEqual([]);
+    }
+  });
+
+  it("does not flag an asset that equals live, as when a package import carries it unchanged", () => {
+    const d = skill(["RELEASE_TESTING"], {}, undefined, "ki-rt");
+    const r = upsert(d, liveOf(d));
+    expect(errorCodes(r)).toEqual([]);
+    expect(r.change).toBe("none");
+    const md1 = instructions("RELEASE_TESTING", "ki-md");
+    expect(errorCodes(upsert(md1, liveOf(md1)))).toEqual([]);
+  });
+});
+

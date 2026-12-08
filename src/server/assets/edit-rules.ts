@@ -20,7 +20,7 @@ export interface AssetActionRules {
 export const MANAGED_LOCK_REASON = `${MANAGED_CONTENT_REASON} You can still switch them on or off.`;
 
 export function assetActionRules(
-  policy: Pick<Policy, "assetTypes" | "plans">,
+  policy: Pick<Policy, "assetTypes" | "plans" | "agentTypes">,
   asset: { assetType: string; metadata: Record<string, unknown> },
   nameOf: (assetType: string, assetId: string) => string | undefined,
 ): AssetActionRules {

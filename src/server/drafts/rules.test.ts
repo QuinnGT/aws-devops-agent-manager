@@ -102,3 +102,77 @@ describe("skills from the Skills Catalog (skill_type MANAGED)", () => {
   });
 });
 
+
+describe("retired agent types", () => {
+  const skillMeta = (agentTypes: string[], extra: Record<string, unknown> = {}) => ({ name: "rt", description: "Use when testing a release.", agent_types: agentTypes, status: "ACTIVE", ...extra });
+  const state = (metadata: Record<string, unknown>, contentHash = "h1") => ({ metadata, contentHash });
+  const codes = (r: ReturnType<typeof editViolations>) => r.map((x) => x.code);
+  /** The shipped policy with `retired` and `retiredOn` set as given, by agent type ID. */
+  const withRetired = (retired: Record<string, string | null>) => ({
+    ...policy,
+    agentTypes: {
+      agentTypes: policy.agentTypes.agentTypes.map((a) => {
+        const { retiredOn: _drop, ...rest } = a;
+        return a.id in retired ? { ...rest, retired: true, ...(retired[a.id] ? { retiredOn: retired[a.id]! } : {}) } : { ...rest, retired: false };
+      }),
+    },
+  });
+  const rulesOf = (p: typeof policy, assetType: string) => editRulesFor(p, assetType, false);
+
+  it("refuses to create a skill, instruction file or memory store whose only agent type is retired", () => {
+    const rt = withRetired({ RELEASE_TESTING: "2026-12-02" });
+    const skill = editViolations(rulesOf(rt, "skill"), null, state(skillMeta(["RELEASE_TESTING"])), "skill:rt");
+    expect(skill.map((r) => [r.level, r.code, r.path])).toEqual([["error", "edit.retired-agent-type", "metadata.agent_types"]]);
+    expect(codes(editViolations(rulesOf(rt, "agents_md"), null, state({ agent_type: "RELEASE_TESTING" }), "agents_md:RELEASE_TESTING"))).toEqual(["edit.retired-agent-type"]);
+    expect(codes(editViolations(rulesOf(rt, "memory_store"), null, state(skillMeta(["RELEASE_TESTING"])), "memory_store:rt"))).toEqual(["edit.retired-agent-type"]);
+  });
+
+  it("tells the reader the service stopped accepting the type, on the date the policy gives, and that delete still works", () => {
+    const dated = editViolations(rulesOf(withRetired({ RELEASE_TESTING: "2026-12-02" }), "skill"), null, state(skillMeta(["RELEASE_TESTING"])), "skill:rt");
+    expect(dated[0]!.message).toBe("The service stopped accepting the Release testing agent type on 2026-12-02, so this skill can't be created or changed. You can still delete it.");
+    const undated = editViolations(rulesOf(withRetired({ RELEASE_TESTING: null }), "agents_md"), null, state({ agent_type: "RELEASE_TESTING" }), "agents_md:RELEASE_TESTING");
+    expect(undated[0]!.message).toBe("The service no longer accepts the Release testing agent type, so this instruction file can't be created or changed. You can still delete it.");
+  });
+
+  it("refuses an update to a retired-only asset, including its Active switch, and a change that makes it retired-only", () => {
+    const rt = withRetired({ RELEASE_TESTING: null });
+    const rules = rulesOf(rt, "skill");
+    const live = state(skillMeta(["RELEASE_TESTING"]));
+    expect(codes(editViolations(rules, live, state(live.metadata, "h2"), "skill:rt"))).toEqual(["edit.retired-agent-type"]);
+    expect(codes(editViolations(rules, live, state(skillMeta(["RELEASE_TESTING"], { status: "INACTIVE" })), "skill:rt"))).toEqual(["edit.retired-agent-type"]);
+    const generic = state(skillMeta(["GENERIC"]));
+    expect(codes(editViolations(rules, generic, state(skillMeta(["RELEASE_TESTING"])), "skill:rt"))).toEqual(["edit.retired-agent-type"]);
+  });
+
+  it("allows an asset that also names an agent type that is not retired", () => {
+    const rt = withRetired({ RELEASE_TESTING: null });
+    const rules = rulesOf(rt, "skill");
+    const mixed = state(skillMeta(["RELEASE_TESTING", "INCIDENT_RCA"]));
+    expect(editViolations(rules, null, mixed, "skill:rt")).toEqual([]);
+    expect(editViolations(rules, state(skillMeta(["RELEASE_TESTING"])), mixed, "skill:rt")).toEqual([]);
+    expect(editViolations(rulesOf(rt, "memory_store"), null, mixed, "memory_store:rt")).toEqual([]);
+    expect(editViolations(rulesOf(rt, "agents_md"), null, state({ agent_type: "GENERIC" }), "agents_md:GENERIC")).toEqual([]);
+  });
+
+  it("does not flag an asset that is unchanged", () => {
+    const rules = rulesOf(withRetired({ RELEASE_TESTING: null }), "skill");
+    const live = state(skillMeta(["RELEASE_TESTING"]));
+    expect(editViolations(rules, live, state(skillMeta(["RELEASE_TESTING"])), "skill:rt")).toEqual([]);
+  });
+
+  it("reads the retired flag from policy, not from a fixed ID", () => {
+    // RELEASE_TESTING is not retired and CHAT is: the answer follows the policy.
+    const p = withRetired({ CHAT: "2027-01-01" });
+    expect(editViolations(rulesOf(p, "skill"), null, state(skillMeta(["RELEASE_TESTING"])), "skill:rt")).toEqual([]);
+    expect(codes(editViolations(rulesOf(p, "skill"), null, state(skillMeta(["CHAT"])), "skill:rt"))).toEqual(["edit.retired-agent-type"]);
+    expect(editViolations(rulesOf(withRetired({}), "skill"), null, state(skillMeta(["RELEASE_TESTING"])), "skill:rt")).toEqual([]);
+  });
+
+  it("ships RELEASE_TESTING as retired and finds the agent type keys in the schemas", () => {
+    expect(editRulesFor(policy, "skill", false).agentTypes).toMatchObject({ keys: ["agent_types"], noun: "skill" });
+    expect(editRulesFor(policy, "agents_md", false).agentTypes.keys).toEqual(["agent_type"]);
+    expect(editRulesFor(policy, "memory_store", false).agentTypes.keys).toEqual(["agent_types"]);
+    expect(editRulesFor(policy, "custom_agent", false).agentTypes.keys).toEqual([]);
+    expect(editRulesFor(policy, "skill", false).agentTypes.retired.map((r) => r.id)).toContain("RELEASE_TESTING");
+  });
+});
