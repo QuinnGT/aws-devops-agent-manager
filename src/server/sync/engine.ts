@@ -39,7 +39,7 @@ export interface SyncDeps {
   log?: (message: string, extra?: Record<string, unknown>) => void;
   progress?: (fraction: number, message?: string) => Promise<void>;
   cancelled?: () => Promise<boolean>;
-  /** Override the DevOps Agent client (defaults to the space's read client) */
+  /** Override the Ops Agent client (defaults to the space's read client) */
   client?: DevOpsAgentClient;
   /** Override the CloudTrail client passed to attribution */
   cloudTrail?: CloudTrailClient;

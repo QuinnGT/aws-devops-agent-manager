@@ -50,7 +50,7 @@ Every page, Server Action and Route Handler goes through one access layer that c
 - **Checked before and after.** Apply re-reads each asset and skips an item that changed since the plan was checked. It sends each write once and reads the result back to compare it with the plan.
 - **History commits run your git hooks.** The worker commits to a history repository with `git commit`, so `pre-commit` and `commit-msg` hooks, such as a secret scanner set with `core.hooksPath`, check those commits as they check any other commit on the computer. A hook that rejects a commit fails the job. See [Troubleshooting](troubleshooting.md#a-sync-release-or-saved-audit-record-fails-in-a-git-hook).
 - **Every action is logged.** The audit log records who changed or exported what, with the result. People with the `auditlog.read` permission (Admins) read it on the Audit log page and can export it as CSV or JSON. Findings, reports and revisions record who made each change.
-- **One exception: a chat review's files.** An audit that uses the DevOps Agent chat as its reviewer attaches two temporary files to the space and sends a chat message, without a plan, because the files are working copies of one review and not part of the space's configuration. The worker creates and deletes only files it created itself, names them with the prefix `dam-review-`, and the sync leaves them out of history. The chat stays in the space's chat history, because the service has no call to delete it. Without the optional `chat-review-policy.json` permissions this cannot run. See [AWS setup](aws-setup.md#devops-agent-chat-reviews).
+- **One exception: a chat review's files.** An audit that uses the Ops Agent chat as its reviewer attaches two temporary files to the space and sends a chat message, without a plan, because the files are working copies of one review and not part of the space's configuration. The worker creates and deletes only files it created itself, names them with the prefix `dam-review-`, and the sync leaves them out of history. The chat stays in the space's chat history, because the service has no call to delete it. Without the optional `chat-review-policy.json` permissions this cannot run. See [AWS setup](aws-setup.md#ops-agent-chat-reviews).
 
 ## AWS access
 
@@ -73,7 +73,7 @@ Text from an Agent Space, from journals and from models can be wrong or hostile.
 - **Model input.** Journal text and ground-truth documents are data. The prompts say so and tell the model to report text that tries to direct it, instead of following it.
 - **Model tools.** A review has three tools, and each reads only that investigation's records. The model has no tool for other journals, files, other spaces or the network.
 - **Model output.** Nothing a model returns is run, fetched, or used as a path. A review is checked against a schema, and every record it cites is checked against the journal. A person accepts or rejects each finding before it can reach a revision.
-- **Chat reviews.** The DevOps Agent chat that writes a chat review has the space's own tools and instructions, not the three tools above, and journal text reaches it as an attached file. The prompt says to treat the journal as evidence and to change nothing, but that is an instruction to a model. The app's controls are the permissions of the write role, the audit's cancel and timeout, and a hard stop: if the chat asks for an approval or an interrupt, the review fails and the app approves nothing. A separate reviewer space with no connected accounts keeps the chat's reach small.
+- **Chat reviews.** The Ops Agent chat that writes a chat review has the space's own tools and instructions, not the three tools above, and journal text reaches it as an attached file. The prompt says to treat the journal as evidence and to change nothing, but that is an instruction to a model. The app's controls are the permissions of the write role, the audit's cancel and timeout, and a hard stop: if the chat asks for an approval or an interrupt, the review fails and the app approves nothing. A separate reviewer space with no connected accounts keeps the chat's reach small.
 - **Uploads.** Zips and package folders are read with limits on size and entry count. The reader rejects absolute paths, `..` segments, symlinks and encrypted entries, and package uploads also reject duplicate names. Nothing from a zip is written to disk under its own name.
 
 ## Where data is stored
@@ -86,7 +86,7 @@ Text from an Agent Space, from journals and from models can be wrong or hostile.
 | A history repository's deploy key | Only its path is stored. The key file stays where you put it |
 | AWS credentials | Not stored. The SDK reads them from your profile, environment or role |
 
-Model calls send journal content, ground truth and analyzer output to Amazon Bedrock in the account and Region of the space's read role (or the Region set in Space settings). Choose a model and Region that your data rules allow. A chat review sends the same content to a DevOps Agent chat in the audited space instead: two temporary attachments in the space and one message sent to the DevOps Agent service in the space's Region, with the chat kept in the space's chat history.
+Model calls send journal content, ground truth and analyzer output to Amazon Bedrock in the account and Region of the space's read role (or the Region set in Space settings). Choose a model and Region that your data rules allow. A chat review sends the same content to an Ops Agent chat in the audited space instead: two temporary attachments in the space and one message sent to the Ops Agent service in the space's Region, with the chat kept in the space's chat history.
 
 ## What this does not cover
 
@@ -95,4 +95,4 @@ Model calls send journal content, ground truth and analyzer output to Amazon Bed
 - **The first Admin in hosted mode.** The app has no built-in way to create the first role binding when sign-in is OIDC only. Start the app once in local mode against the same database, add the binding in App settings, then switch to hosted mode.
 - **The IAM permissions.** The app does not check them. A missing permission shows up when a page loads or a job runs.
 - **Your identity provider and proxy.** Their configuration, their rate limits and their logs are yours.
-- **The AWS DevOps Agent service.** Report issues in the service to AWS.
+- **The AWS Ops Agent service.** Report issues in the service to AWS.

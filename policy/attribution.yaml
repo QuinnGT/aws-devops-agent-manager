@@ -42,15 +42,15 @@ rolePatterns:
   - { pattern: "DevOpsAgentRole-WebappAdmin-*", source: console, label: Operator Web App }
 
 labels:
-  app: DevOps Agent Manager
+  app: Ops Agent Manager
   console: Operator Web App
   cli: CLI or SDK
-  agent: DevOps Agent
+  agent: Ops Agent
   unknown: Unknown
 
 # Tooltip sentence for a source's chip, shown in place of the principal.
 notes:
-  agent: No AWS API call was recorded for this change, so it's shown as made by the DevOps Agent.
+  agent: No AWS API call was recorded for this change, so it's shown as made by the Ops Agent.
 
 # Chip text for each source in the UI (short form). `labels` above stay the long form.
 # The console chip says "Web app" so it agrees with the detail line's "in the Operator Web App".
@@ -58,5 +58,5 @@ shortLabels:
   app: This app
   console: Web app
   cli: CLI or SDK
-  agent: DevOps Agent
+  agent: Ops Agent
   unknown: Unknown

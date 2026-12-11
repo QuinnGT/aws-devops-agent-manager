@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  The read role and the optional write role that DevOps Agent Manager assumes for one Agent Space.
+  The read role and the optional write role that Ops Agent Manager assumes for one Agent Space.
   See docs/aws-setup.md. Create the stack with CAPABILITY_NAMED_IAM.
 
 Parameters:
@@ -10,11 +10,11 @@ Parameters:
     AllowedPattern: "arn:aws[a-z-]*:aidevops:[a-z0-9-]+:[0-9]{12}:agentspace/[A-Za-z0-9-]+"
   TrustedPrincipalArn:
     Type: String
-    Description: The IAM user or role that DevOps Agent Manager runs as (the identity of your AWS profile).
+    Description: The IAM user or role that Ops Agent Manager runs as (the identity of your AWS profile).
     AllowedPattern: "arn:aws[a-z-]*:iam::[0-9]{12}:(user|role)/.+"
   ExternalId:
     Type: String
-    Description: The external ID that DevOps Agent Manager shows in the space settings (it starts with dam-).
+    Description: The external ID that Ops Agent Manager shows in the space settings (it starts with dam-).
     AllowedPattern: "[\\w+=,.@:/-]{2,1224}"
   CreateWriteRole:
     Type: String
@@ -26,7 +26,7 @@ Parameters:
     Default: "false"
     AllowedValues: ["true", "false"]
     Description: >-
-      Set to true to let audits use the DevOps Agent chat as the reviewer. The write role may then also create a chat
+      Set to true to let audits use the Ops Agent chat as the reviewer. The write role may then also create a chat
       and send it messages in this Agent Space. It has no effect when CreateWriteRole is false.
 
 Conditions:
@@ -40,7 +40,7 @@ Resources:
     Type: AWS::IAM::Role
     Properties:
       RoleName: DevOpsAgentManagerRead
-      Description: Read access to one Agent Space, CloudTrail lookups and Amazon Bedrock for DevOps Agent Manager.
+      Description: Read access to one Agent Space, CloudTrail lookups and Amazon Bedrock for Ops Agent Manager.
       MaxSessionDuration: 3600
       AssumeRolePolicyDocument:
         Version: "2012-10-17"
@@ -105,7 +105,7 @@ Resources:
     Condition: WithWriteRole
     Properties:
       RoleName: DevOpsAgentManagerWrite
-      Description: Asset writes to one Agent Space, used only when DevOps Agent Manager applies a plan or, if enabled, runs a DevOps Agent chat review.
+      Description: Asset writes to one Agent Space, used only when Ops Agent Manager applies a plan or, if enabled, runs an Ops Agent chat review.
       MaxSessionDuration: 3600
       AssumeRolePolicyDocument:
         Version: "2012-10-17"

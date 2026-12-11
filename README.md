@@ -1,20 +1,20 @@
-# DevOps Agent Manager
+# Ops Agent Manager
 
-A web app that manages an [AWS DevOps Agent Space](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-what-are-devops-agent-spaces.html) from outside the console: a git history of its instructions, skills and memory, reviewed changes, restorable releases, and audits that turn investigations into tracked fixes.
+A web app that manages an [Agent Space](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-what-are-devops-agent-spaces.html) in AWS Ops Agent (formerly AWS DevOps Agent) from outside the console: a git history of its instructions, skills and memory, reviewed changes, restorable releases, and audits that turn investigations into tracked fixes.
 
-> **A community project, not an official AWS product.** AWS does not support or endorse it. It is a stop-gap until the AWS DevOps Agent service offers these features itself.
+> **A community project, not an official AWS product.** AWS does not support or endorse it. It is a stop-gap until the AWS Ops Agent service offers these features itself.
 
-<img src="docs/images/space-home.png" alt="The space home page: what needs attention, the recent changes with who made each one, and the share of changes by source (DevOps Agent, Web app, CLI or SDK, This app).">
+<img src="docs/images/space-home.png" alt="The space home page: what needs attention, the recent changes with who made each one, and the share of changes by source (Ops Agent, Web app, CLI or SDK, This app).">
 
 The screenshots show the sample space, AnyCompany Tickets, which is invented, in the dark theme. Every screen in them is in the [demo](#try-it).
 
 ## What it does
 
-- **History.** Every version of every asset goes into a git repository, with who made the change: the DevOps Agent, the Operator Web App, the CLI or SDK, or this app. A change this app applied carries the reason from its plan, and you can add a reason to any other change.
+- **History.** Every version of every asset goes into a git repository, with who made the change: the Ops Agent, the Operator Web App, the CLI or SDK, or this app. A change this app applied carries the reason from its plan, and you can add a reason to any other change.
 - **Plans.** Edit a draft or import a package, review the diff in a plan, then apply it. The app changes a space's assets only through a reviewed plan, and a space can require a second person to approve.
 - **Releases.** Save a snapshot of every asset, restore it as a plan, and check afterwards that the live space matches it and which version of each file the agent read.
 - **Journals.** Export investigation journals from the space, import them, and run analyzers on them.
-- **Audits.** A reviewer compares investigations with a confirmed root cause: a model in Amazon Bedrock, a coding agent you run on review files, or a DevOps Agent chat. Audits with review files need no Bedrock access. You accept or reject each finding against the records it cites, send the fixes to a revision, and save the audit record to git.
+- **Audits.** A reviewer compares investigations with a confirmed root cause: a model in Amazon Bedrock, a coding agent you run on review files, or an Ops Agent chat. Audits with review files need no Bedrock access. You accept or reject each finding against the records it cites, send the fixes to a revision, and save the audit record to git.
 - **Revisions.** Edit the instruction package on a branch, link each change to the findings behind it, then turn it into a plan and a release.
 
 [Concepts](docs/concepts.md) explains each one with the app's own words.
@@ -96,7 +96,7 @@ Other commands: `./scripts/stack.sh status` (also shows the AWS credentials), `l
 
 ## Security
 
-The app listens on `127.0.0.1` by default. It changes an Agent Space's assets only through reviewed plans, and writes only in its worker process. The one other write is the two temporary files of a DevOps Agent chat review. Details are in [Security](docs/security.md). To report a vulnerability, follow [SECURITY.md](SECURITY.md).
+The app listens on `127.0.0.1` by default. It changes an Agent Space's assets only through reviewed plans, and writes only in its worker process. The one other write is the two temporary files of an Ops Agent chat review. Details are in [Security](docs/security.md). To report a vulnerability, follow [SECURITY.md](SECURITY.md).
 
 ## Upcoming
 

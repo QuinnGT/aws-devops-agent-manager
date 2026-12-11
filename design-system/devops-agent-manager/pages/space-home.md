@@ -54,7 +54,7 @@ Use `ChangeFeed` with the filter toolbar (Source, Type, date range, name). On Ho
 **Row content.**
 - Left: `SourceBadge`, with the principal in its tooltip.
 - Title: the asset-type icon, the name linked to the asset page, and a `VersionBadge` ("new" for created, "deleted" for deleted, otherwise `v<N>`).
-- Detail line: "<Type> in <parent> · <what happened>". For console and CLI changes it names the principal without the role's unique ID (full value in a tooltip) and the long policy label ("alex-Admin in the Operator Web App"; the chip says "Web app" to match). For agent changes it says "created by the DevOps Agent" or "content updated by the DevOps Agent". When a reason exists, the detail line ends with "Reason: <text>". The detail line wraps to two lines, so who made the change stays readable at 1440 px without opening History.
+- Detail line: "<Type> in <parent> · <what happened>". For console and CLI changes it names the principal without the role's unique ID (full value in a tooltip) and the long policy label ("alex-Admin in the Operator Web App"; the chip says "Web app" to match). For agent changes it says "created by the Ops Agent" or "content updated by the Ops Agent". When a reason exists, the detail line ends with "Reason: <text>". The detail line wraps to two lines, so who made the change stays readable at 1440 px without opening History.
 - Right: `Time format="time"`, then the actions.
 
 What happened, by kind:

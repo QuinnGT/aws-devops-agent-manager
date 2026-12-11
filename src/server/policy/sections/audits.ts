@@ -47,7 +47,7 @@ const labeled = z.object({ id: z.string(), label: z.string(), description: z.str
 /**
  * Who writes each review. "ai-sdk": a model in Amazon Bedrock, through the AI SDK, with
  * tools over the records. "handoff": review files a person runs with an agent of their
- * choice and imports back. "devops-agent-chat": a DevOps Agent chat in the space, with
+ * choice and imports back. "devops-agent-chat": an Ops Agent chat in the space, with
  * the review files attached. The audit's choice is stored in its profile snapshot.
  */
 export const REVIEW_RUNNERS = ["ai-sdk", "handoff", "devops-agent-chat"] as const;
@@ -89,7 +89,7 @@ const reviewConfig = z.object({
   recordAccessPrompt: policyPath.optional(),
   /** Reviews written from files: hand-off and chat */
   files: filesReviewConfig.optional(),
-  /** Reviews run as a DevOps Agent chat in the space (runner "devops-agent-chat") */
+  /** Reviews run as an Ops Agent chat in the space (runner "devops-agent-chat") */
   chat: z
     .object({
       /** Message sent to the chat: the reviewer system prompt, the output schema and the reply rules ({{placeholders}} filled by the app) */
@@ -210,7 +210,7 @@ const reportSection = z.object({
   evidenceFields: z.array(z.string()).optional(),
 });
 
-const committerDefault = { name: "DevOps Agent Manager", email: "audits@devops-agent-manager.invalid" };
+const committerDefault = { name: "Ops Agent Manager", email: "audits@devops-agent-manager.invalid" };
 
 /** The report: sections plus the narrative model settings and the finalize commit. */
 const reportConfig = z.object({

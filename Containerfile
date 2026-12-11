@@ -47,8 +47,8 @@ COPY --from=build --chown=app:app /app/THIRD_PARTY_LICENSES.json ./THIRD_PARTY_L
 COPY --from=build --chown=app:app /app/LICENSE ./LICENSE
 COPY --from=build --chown=app:app /app/node_modules ./node_modules
 COPY --chown=app:app scripts/entrypoint.sh ./entrypoint.sh
-LABEL org.opencontainers.image.title="DevOps Agent Manager" \
-      org.opencontainers.image.description="Manages an AWS DevOps Agent Space from outside the console: a git history of its assets, reviewed plans, releases, journal analysis and audits. Not an official AWS project." \
+LABEL org.opencontainers.image.title="Ops Agent Manager" \
+      org.opencontainers.image.description="Manages an AWS Ops Agent Space from outside the console: a git history of its assets, reviewed plans, releases, journal analysis and audits. Not an official AWS project." \
       org.opencontainers.image.licenses="MIT"
 # org.opencontainers.image.source, .revision and .version are set when the image is published.
 USER app

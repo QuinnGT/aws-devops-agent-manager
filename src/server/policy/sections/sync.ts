@@ -35,7 +35,7 @@ export const syncSection = defineSection(
     storeCommitPolicies: z.record(z.string(), storeCommitPolicySchema).default({}),
     committer: z
       .object({ name: z.string(), email: z.string() })
-      .default({ name: "DevOps Agent Manager sync", email: "sync@devops-agent-manager.invalid" }),
+      .default({ name: "Ops Agent Manager sync", email: "sync@devops-agent-manager.invalid" }),
     /** Domain of the synthetic author email used when the attributed principal has no email */
     syntheticEmailDomain: z.string().min(1).default("devops-agent-manager.invalid"),
     /** Seconds subtracted from the ListAssets updatedAfter cursor, to tolerate listing delay and clock skew */
@@ -65,7 +65,7 @@ export const syncSection = defineSection(
       })
       .default(reconcileDefault),
     /**
-     * Attachments whose file name starts with one of these are left out of history. A DevOps Agent
+     * Attachments whose file name starts with one of these are left out of history. An Ops Agent
      * chat review attaches its review files for a few minutes (audit profile review.chat.attachmentPrefix).
      */
     ignoredAttachmentPrefixes: z.array(z.string().min(1)).default(["dam-review-"]),

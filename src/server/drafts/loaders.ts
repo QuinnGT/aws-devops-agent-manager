@@ -415,7 +415,7 @@ export interface DraftEditorPage {
   authorName: string;
   /** Other people's open drafts of this asset */
   others: OtherDraft[];
-  /** Source label of the live version when live moved past the draft's base ("DevOps Agent") */
+  /** Source label of the live version when live moved past the draft's base ("Ops Agent") */
   liveSource: string | null;
   policy: {
     agentTypes: { id: string; label: string }[];

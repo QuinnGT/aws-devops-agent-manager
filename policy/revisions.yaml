@@ -23,7 +23,7 @@ packageName: "{name}"
 
 # The author of each revision commit is the user who saved it.
 committer:
-  name: DevOps Agent Manager
+  name: Ops Agent Manager
   email: revisions@devops-agent-manager.invalid
 
 create:

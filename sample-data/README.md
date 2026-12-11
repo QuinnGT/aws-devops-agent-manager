@@ -1,6 +1,6 @@
 # Sample data: AnyCompany Tickets
 
-Everything in this folder is invented. AnyCompany Tickets is a fictional company that sells tickets for concerts, sports and theater on AWS in `us-west-2`. Its DevOps Agent runs in the Agent Space `AnyCompany-Tickets-Sample` (ID `00000000-0000-4000-8000-0000000000aa`, account `111122223333`), and its instruction package has two versions: v1 and the audited v2. Times in journals are UTC.
+Everything in this folder is invented. AnyCompany Tickets is a fictional company that sells tickets for concerts, sports and theater on AWS in `us-west-2`. Its Ops Agent runs in the Agent Space `AnyCompany-Tickets-Sample` (ID `00000000-0000-4000-8000-0000000000aa`, account `111122223333`), and its instruction package has two versions: v1 and the audited v2. Times in journals are UTC.
 
 | Folder | What it holds | Used by |
 |---|---|---|
@@ -15,7 +15,7 @@ Everything in this folder is invented. AnyCompany Tickets is a fictional company
 
 ## Benchmark journals and audit
 
-Eight investigations the DevOps Agent ran between 2026-10-26 and 2026-11-01, while package v1 was live. Each was scored against a person's confirmed root cause, and auditing them produced the changes that became v2.
+Eight investigations the Ops Agent ran between 2026-10-26 and 2026-11-01, while package v1 was live. Each was scored against a person's confirmed root cause, and auditing them produced the changes that became v2.
 
 | Incident | Title | Score | Primary failure mode |
 |---|---|---|---|

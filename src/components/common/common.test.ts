@@ -101,20 +101,20 @@ describe("sync status", () => {
 
 describe("source labels", () => {
   const p: SourceLabelPolicy = {
-    labels: { app: "DevOps Agent Manager", console: "Operator Web App", cli: "CLI or SDK", agent: "DevOps Agent", unknown: "Unknown" },
-    shortLabels: { app: "This app", console: "Console", cli: "CLI or SDK", agent: "DevOps Agent", unknown: "Unknown" },
+    labels: { app: "Ops Agent Manager", console: "Operator Web App", cli: "CLI or SDK", agent: "Ops Agent", unknown: "Unknown" },
+    shortLabels: { app: "This app", console: "Console", cli: "CLI or SDK", agent: "Ops Agent", unknown: "Unknown" },
   };
 
   it("uses the short label for chips and the long label for tooltips", () => {
-    expect(shortSourceLabel("agent", p)).toBe("DevOps Agent");
+    expect(shortSourceLabel("agent", p)).toBe("Ops Agent");
     expect(shortSourceLabel("app", p)).toBe("This app");
-    expect(longSourceLabel("agent", p)).toBe("DevOps Agent");
+    expect(longSourceLabel("agent", p)).toBe("Ops Agent");
     expect(longSourceLabel("console", p)).toBe("Operator Web App");
   });
 
   it("prefers the label recorded with the change, except for agent and unknown", () => {
     expect(longSourceLabel("console", p, "Break-glass console")).toBe("Break-glass console");
-    expect(longSourceLabel("agent", p, "DevOps Agent (no API call recorded)")).toBe("DevOps Agent");
+    expect(longSourceLabel("agent", p, "Ops Agent (no API call recorded)")).toBe("Ops Agent");
   });
 
   it("drops the role's unique ID from a session name, for display only", () => {
@@ -216,8 +216,8 @@ describe("change feed grouping", () => {
     const roleId = item({ at: "2026-11-10T23:38:13Z", source: "console", principal: "AROAEXAMPLEROLEID1234-alex-Admin", name: "overview" });
     expect(describeChange(roleId, terms, "Operator Web App")).toBe("Memory in chat-tool-use-best-practices · content updated by alex-Admin in the Operator Web App");
     const agent = item({ at: "2026-11-10T23:00:38Z", kind: "created", parentName: "verity" });
-    expect(describeChange(agent, terms, "DevOps Agent")).toBe("Memory in verity · created by the DevOps Agent");
-    expect(describeChange(item({ at: "2026-11-10T23:00:38Z" }), terms, "DevOps Agent")).toBe("Memory in chat-tool-use-best-practices · content updated by the DevOps Agent");
+    expect(describeChange(agent, terms, "Ops Agent")).toBe("Memory in verity · created by the Ops Agent");
+    expect(describeChange(item({ at: "2026-11-10T23:00:38Z" }), terms, "Ops Agent")).toBe("Memory in chat-tool-use-best-practices · content updated by the Ops Agent");
     const reasoned = item({ at: "2026-11-10T23:00:38Z", source: "unknown", kind: "baseline", version: 7, reason: "Imported", parentName: null, assetType: "skill" });
     expect(describeChange(reasoned, terms, "Unknown")).toBe("Skill · first recorded at v7 · Reason: Imported");
   });

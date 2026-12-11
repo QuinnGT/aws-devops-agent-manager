@@ -107,7 +107,7 @@ describe("count tables", () => {
       ["Customer trigger context", 0],
       ["Customer memory or runbook content", 0],
       ["Instruction and skill package", 2],
-      ["DevOps Agent service behavior", 0],
+      ["Ops Agent service behavior", 0],
       ["No feasible fix", 0],
     ]);
   });
@@ -142,7 +142,7 @@ describe("findings tables and incident lists", () => {
     expect(t.rows.map((r) => [r.incident, ...r.cells])).toEqual([
       ["INCIDENT-2", "Customer memory or runbook content", "Two a"],
       ["INCIDENT-2", "Instruction and skill package", "Two b"],
-      ["INCIDENT-10", "DevOps Agent service behavior", "Ten"],
+      ["INCIDENT-10", "Ops Agent service behavior", "Ten"],
     ]);
   });
 

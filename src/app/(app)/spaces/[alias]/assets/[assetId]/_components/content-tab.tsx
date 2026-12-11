@@ -273,7 +273,7 @@ export function ContentTab({
   const memories = view.memories ? (
     <SectionCard id="store-memories" title={`Memories in ${detail.asset.name}`} aside={<span className="text-xs text-muted-foreground tabular-nums">{view.memories.length}</span>}>
       {view.memories.length === 0 ? (
-        <EmptyState title="No memories in this store">DevOps Agent or a plan adds memories here.</EmptyState>
+        <EmptyState title="No memories in this store">Ops Agent or a plan adds memories here.</EmptyState>
       ) : (
         <AssetTable alias={alias} caption={`Memories in ${detail.asset.name}`} items={treeItems(buildPathTree(view.memories, (m) => m.name))} status={statusCell} />
       )}

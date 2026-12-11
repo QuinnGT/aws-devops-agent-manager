@@ -23,7 +23,7 @@ export function displayPrincipal(principal: string): string {
   return principal.replace(ROLE_ID_PREFIX, "") || principal;
 }
 
-/** Chip text: "DevOps Agent", "Web app", "CLI or SDK", "This app", "Unknown". */
+/** Chip text: "Ops Agent", "Web app", "CLI or SDK", "This app", "Unknown". */
 export function shortSourceLabel(source: ChangeSource, p: SourceLabelPolicy): string {
   return p.shortLabels[source] || p.labels[source] || source;
 }

@@ -1,6 +1,6 @@
 # Review of {{incident_id}}: {{title}}
 
-The customer ran a benchmark that scored each DevOps Agent root cause analysis from 1 to 5 against the confirmed root cause from the human incident review. This incident is one of the low scorers. Explain, with evidence, why the agent missed, whether the miss was within its reach, and which change would most plausibly have fixed it.
+The customer ran a benchmark that scored each Ops Agent root cause analysis from 1 to 5 against the confirmed root cause from the human incident review. This incident is one of the low scorers. Explain, with evidence, why the agent missed, whether the miss was within its reach, and which change would most plausibly have fixed it.
 
 ## Inputs
 

@@ -49,7 +49,7 @@ function fakeAttribution() {
       out.set(
         attributionKey(c),
         c.assetType === "memory"
-          ? { source: "agent", label: "DevOps Agent (no API call recorded)", principal: null, cloudTrailEventId: null, planId: null, matchedBy: "none" }
+          ? { source: "agent", label: "Ops Agent (no API call recorded)", principal: null, cloudTrailEventId: null, planId: null, matchedBy: "none" }
           : {
               source: "console",
               label: "Operator Web App",
@@ -157,12 +157,12 @@ describe("sync of the test space", () => {
     expect(overviewLog[1]!.message).toBe("Update memory overview to version 2");
 
     // Authors from attribution, committer from policy.
-    expect(overviewLog[0]).toMatchObject({ authorName: "DevOps Agent (no API call recorded)", authorEmail: "agent@devops-agent-manager.invalid" });
+    expect(overviewLog[0]).toMatchObject({ authorName: "Ops Agent (no API call recorded)", authorEmail: "agent@devops-agent-manager.invalid" });
     expect(overviewLog[0]!.trailers["Change-Source"]).toBe("agent");
     const skillLog = await repo.log({ path: SKILL_DIR, maxCount: 1 });
     expect(skillLog[0]).toMatchObject({ authorName: "DevOpsAgentRole-WebappAdmin-abc/alex-Admin", authorEmail: "devopsagentrole-webappadmin-abc-alex-admin@devops-agent-manager.invalid" });
     expect(skillLog[0]!.trailers).toMatchObject({ "Change-Source": "console", Principal: "DevOpsAgentRole-WebappAdmin-abc/alex-Admin", "CloudTrail-Event-Id": `evt-${SKILL}-14` });
-    expect(await committer(repo.dir, skillLog[0]!.hash)).toBe("DevOps Agent Manager sync <sync@devops-agent-manager.invalid>");
+    expect(await committer(repo.dir, skillLog[0]!.hash)).toBe("Ops Agent Manager sync <sync@devops-agent-manager.invalid>");
 
     // asset.json of the multi-file skill, read through GetAssetContent.
     const zip = await skillZipFixture();

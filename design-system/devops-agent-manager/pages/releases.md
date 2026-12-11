@@ -122,7 +122,7 @@ A read-only page that shows what a restore plan will do before the plan exists. 
 
    | When | Tone | Title | Body | Action |
    |---|---|---|---|---|
-   | Some assets can't be restored | warning | "<N> asset(s) can't be restored yet" | Names and reason, for example  "categories/testing-mcp-servers: The DevOps Agent maintains memories in managed stores, so a release restore leaves it as it is. To go back to an older version, restore it from its Versions tab. The plan leaves it at v3." | none |
+   | Some assets can't be restored | warning | "<N> asset(s) can't be restored yet" | Names and reason, for example  "categories/testing-mcp-servers: The Ops Agent maintains memories in managed stores, so a release restore leaves it as it is. To go back to an older version, restore it from its Versions tab. The plan leaves it at v3." | none |
    | The last sync is stale or failed (MASTER sync states) | warning | "This preview may be out of date" | "Last sync <Time>. The plan re-checks the live space, but sync first to preview it accurately." | "Sync now" (`sync.run`) |
 
 4. **Two columns:** "What the plan will do" on the left; "Create the restore plan" on the right (340 px, the plan review width).
@@ -147,7 +147,7 @@ A read-only page that shows what a restore plan will do before the plan exists. 
 - **Recreate:** a create item with `refs`, so custom agents that reference the asset get the new ID.
 - **Added since:** types with `supportsStatus` in `asset-types.yaml` are set Inactive. Other types (instructions, custom agents, artifacts) go to "Left out" with "Left as it is: <type plural> can't be set Inactive, and deletes are off."
 - **Metadata keys added since:** listed in the item's `removeMetadataKeys`.
-- **Managed-store memories:** content restores go to "Left out" with "The DevOps Agent maintains memories in managed stores, so a release restore leaves it as it is. To go back to an older version, restore it from its Versions tab." (`releases.yaml` `rollback.notes.managed`).
+- **Managed-store memories:** content restores go to "Left out" with "The Ops Agent maintains memories in managed stores, so a release restore leaves it as it is. To go back to an older version, restore it from its Versions tab." (`releases.yaml` `rollback.notes.managed`).
 
 **Create the restore plan card.**
 - Plan title: an `Input`, default "Restore <space alias> to release <name>" (`releases.yaml` `rollback.titles`; a version restore is "Restore <asset name> to v<N>").

@@ -29,7 +29,7 @@ export function RegisterSpaceForm({ action, repos }: { action: (prev: FormState,
 
   return (
     <form onSubmit={f.onSubmit} noValidate className="space-y-4">
-      <SettingsCard id="register-space" title="Agent Space" description="Find these in the DevOps Agent console. The alias is used in URLs and can't change later.">
+      <SettingsCard id="register-space" title="Agent Space" description="Find these in the Ops Agent console. The alias is used in URLs and can't change later.">
         <div className="grid gap-4 p-4 sm:grid-cols-2">
           {text("alias", "Alias", { placeholder: "anycompany-prod", hint: "3 to 40 lowercase letters, digits or hyphens." })}
           {text("displayName", "Display name", { placeholder: "AnyCompany production", optional: true, hint: "Leave empty to show the alias." })}
