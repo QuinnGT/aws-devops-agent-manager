@@ -27,11 +27,11 @@
   },
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "5.0.154",
-    "@aws-sdk/client-bedrock": "3.1184.0",
-    "@aws-sdk/client-cloudtrail": "3.1184.0",
-    "@aws-sdk/client-devops-agent": "3.1184.0",
-    "@aws-sdk/client-sts": "3.1184.0",
-    "@aws-sdk/credential-providers": "3.1184.0",
+    "@aws-sdk/client-bedrock": "3.1187.0",
+    "@aws-sdk/client-cloudtrail": "3.1187.0",
+    "@aws-sdk/client-devops-agent": "3.1187.0",
+    "@aws-sdk/client-sts": "3.1187.0",
+    "@aws-sdk/credential-providers": "3.1187.0",
     "ai": "7.1.0",
     "ajv": "8.20.0",
     "better-auth": "1.7.29",
@@ -63,7 +63,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@smithy/types": "4.20.0",
+    "@smithy/types": "4.21.0",
     "@tailwindcss/turbopack": "4.3.5",
     "@tailwindcss/typography": "0.5.20",
     "@types/node": "24",

@@ -42,9 +42,10 @@ uiTree:
     list-item: "- {{text}}"
   default: "{{text}}"
 
-# Choices offered by the export form.
+# Choices offered by the export form. The older release types stay: tasks that
+# the service recorded before they were renamed or removed can still be exported.
 selection:
-  taskTypes: [INVESTIGATION, EVALUATION, RELEASE_READINESS_REVIEW, RELEASE_TESTING, SYSTEM_LEARNING]
+  taskTypes: [INVESTIGATION, EVALUATION, CODE_CHANGE_RISK_ANALYSIS, RELEASE_READINESS_REVIEW, RELEASE_TESTING, SYSTEM_LEARNING]
   statuses:
     [COMPLETED, IN_PROGRESS, FAILED, TIMED_OUT, CANCELED, SKIPPED, LINKED, WAITING, PENDING_START, PENDING_TRIAGE, PENDING_CUSTOMER_APPROVAL]
   priorities: [CRITICAL, HIGH, MEDIUM, LOW, MINIMAL]

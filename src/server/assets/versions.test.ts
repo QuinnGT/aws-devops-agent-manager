@@ -144,8 +144,15 @@ describe("asset action rules (drafts edit rules)", () => {
     expect(assetActionRules(policy, { assetType: "skill", metadata: { name: "verity" } }, nameOf)).toMatchObject({ typeEditable: true, supportsStatus: true, contentLocked: null });
   });
 
+  it("locks content and restore on a skill from the Skills Catalog, and keeps its Active switch", () => {
+    const r = assetActionRules(policy, { assetType: "skill", metadata: { name: "aws-cost-review", skill_type: "MANAGED", status: "ACTIVE" } }, nameOf);
+    expect(r).toMatchObject({ typeEditable: true, supportsStatus: true, contentLocked: "This skill comes from the Skills Catalog, so only its Active switch can change." });
+    expect(r.rules).toMatchObject({ managed: false, statusOnly: true, status: true, content: false });
+  });
+
   it("marks types the app can't edit, and instructions without the Active switch", () => {
     expect(assetActionRules(policy, { assetType: "artifact", metadata: {} }, nameOf)).toMatchObject({ typeEditable: false, contentLocked: null });
+    expect(assetActionRules(policy, { assetType: "test_profile", metadata: { name: "api-smoke" } }, nameOf)).toMatchObject({ typeEditable: false, supportsStatus: false });
     expect(assetActionRules(policy, { assetType: "agents_md", metadata: { agent_type: "GENERIC" } }, nameOf)).toMatchObject({ typeEditable: true, supportsStatus: false });
   });
 });

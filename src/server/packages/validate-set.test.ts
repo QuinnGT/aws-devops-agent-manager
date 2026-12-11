@@ -68,6 +68,14 @@ describe("validateAssetSet", () => {
     expect(over[0]!.message).toBe("This change makes 201 skill assets in the space; the limit is 200.");
   });
 
+  it("does not count skills from the Skills Catalog (MANAGED) against the limit", () => {
+    const catalog = Array.from({ length: 30 }, (_, i): LiveAssetRef => ({ assetId: `ki-catalog-${i}`, assetType: "skill", metadata: { name: `catalog-${i}`, skill_type: "MANAGED" } }));
+    const many = (n: number) => Array.from({ length: n }, (_, i) => skill(`s-${i}`));
+    // 2 live user skills + 198 new = 200, whatever number of catalog skills the space has
+    expect(validateAssetSet(many(198), { policy, live: [...live, ...catalog], perAsset: false })).toEqual([]);
+    expect(codes(validateAssetSet(many(199), { policy, live: [...live, ...catalog], perAsset: false }))).toEqual(["count.limit skill:s-0"]);
+  });
+
   it("counts memories per store and stores per space", () => {
     const mems = (n: number) => Array.from({ length: n }, (_, i) => memory(`m-${i}`, "runbooks"));
     expect(run([store("runbooks"), ...mems(200)], false)).toEqual([]);

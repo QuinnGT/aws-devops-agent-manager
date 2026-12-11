@@ -1,7 +1,7 @@
 import type { AssetFileSnapshot } from "@/lib/assets/types";
 import { diffAssetVersions, diffRecords, type FileDiff, type ValueChange } from "@/server/assets/diff";
 import { measureInstructions, type SizeMeter } from "@/server/assets/size-meter";
-import { editRulesFor, editViolations } from "@/server/drafts/rules";
+import { editRulesFor, editViolations, statusOnlyReason } from "@/server/drafts/rules";
 import { assetKeyOf, type DesiredAsset } from "@/server/packages/types";
 import type { Policy } from "@/server/policy";
 import { writeModesFor } from "@/server/policy/sections/plans";
@@ -109,7 +109,8 @@ export function checkItem(input: CheckItemInput, live: LiveState | null, ctx: Ch
 
   const desired = input.desired!;
   const entry = policy.assetTypes.assetTypes[desired.assetType];
-  const rules = editRulesFor(policy, desired.assetType, ctx.managed);
+  // Status-only is judged on the asset as it is live, so the desired metadata can't unlock it.
+  const rules = editRulesFor(policy, desired.assetType, ctx.managed, statusOnlyReason(policy, { assetType: desired.assetType, metadata: live?.metadata ?? desired.metadata }));
   const desiredHash = desiredContentHash(desired.files);
   const writeMetadata = input.resolvedMetadata ?? desired.metadata;
 

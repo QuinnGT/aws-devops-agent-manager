@@ -69,3 +69,31 @@ export function alsoHasDraftNote(row: OrderableDraft, all: readonly OrderableDra
   const names = [...new Set(others.map((r) => nameOf(r.createdBy)))];
   return names.length === 1 ? `${names[0]} also has a draft` : `${names.length} other people also have drafts`;
 }
+
+/** Metadata keys that hold agent types: `agent_type` (agents_md) and `agent_types` (skill, memory store). */
+const AGENT_TYPE_KEYS = ["agent_type", "agent_types"] as const;
+
+/** The agent type IDs that metadata names, in any of the metadata objects given (a draft and the version it started from, for example). */
+export function agentTypesIn(...metadata: readonly (Record<string, unknown> | null | undefined)[]): Set<string> {
+  const ids = new Set<string>();
+  for (const m of metadata) {
+    for (const key of AGENT_TYPE_KEYS) {
+      const v = m?.[key];
+      for (const x of Array.isArray(v) ? v : [v]) if (typeof x === "string") ids.add(x);
+    }
+  }
+  return ids;
+}
+
+/**
+ * The agent types the draft form offers. A retired type (agent-types.yaml)
+ * is left out of the choices for a new selection, unless the asset already
+ * has it, so the editor still shows the type and can remove it. Policy order
+ * is kept.
+ */
+export function pickableAgentTypes(
+  agentTypes: readonly { id: string; label: string; retired: boolean }[],
+  inUse: ReadonlySet<string>,
+): { id: string; label: string }[] {
+  return agentTypes.filter((a) => !a.retired || inUse.has(a.id)).map((a) => ({ id: a.id, label: a.label }));
+}

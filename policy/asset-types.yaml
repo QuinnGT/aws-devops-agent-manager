@@ -5,6 +5,11 @@
 # Keys per entry:
 #   label, content (single-file | multi-file | binary), mainFile, supportsStatus,
 #   editable, managedNames: UI and content shape.
+#   statusOnly: { when, reason }: an asset whose metadata matches `when` (metadata
+#     key -> allowed values, every key must match) can change only its Active
+#     switch. The match is made against the asset as it is now (live or the
+#     draft's base), so an edit can't unlock the asset. `reason` is the plain
+#     text shown when something else is changed. Needs supportsStatus.
 #   noun: { one, other } for counts in the UI ("4 skills", "1 instruction file").
 #   metadataSchema: JSON Schema (draft 2020-12) for `metadata`. Violations are
 #     errors. It drives generated forms. Two definitions are filled in from
@@ -57,8 +62,13 @@ assetTypes:
     identity: "{name}"
     # Zip uploads take name and description from the SKILL.md frontmatter.
     frontmatter: { mode: required-for-zip, mirror: { name: name, description: description } }
+    # A skill added from the Skills Catalog (skill_type MANAGED) is kept by the
+    # service: the asset guide allows changing only its status, and a delete.
+    statusOnly:
+      when: { skill_type: [MANAGED] }
+      reason: This skill comes from the Skills Catalog, so only its Active switch can change.
     counts:
-      - { limit: maxUserSkills, exclude: { skill_type: [LEARNED] } }
+      - { limit: maxUserSkills, exclude: { skill_type: [LEARNED, MANAGED] } }
     metadataSchema:
       type: object
       required: [name, description, agent_types]
@@ -78,7 +88,8 @@ assetTypes:
           if: { contains: { const: GENERIC } }
           then: { maxItems: 1 }
           x-hint: Choose one or more agent types. GENERIC (all agents) can't be combined with other agent types.
-        skill_type: { enum: [USER, LEARNED] }
+        # MANAGED: the service sets it on skills added from the Skills Catalog (2026-11-16).
+        skill_type: { enum: [USER, LEARNED, MANAGED] }
         status:
           enum: [ACTIVE, INACTIVE]
           x-hint: Use ACTIVE or INACTIVE (uppercase).
@@ -91,7 +102,7 @@ assetTypes:
       properties:
         skill_type:
           const: USER
-          x-hint: The API creates only USER skills. LEARNED is reserved for skills the agent writes.
+          x-hint: The API creates only USER skills. LEARNED is reserved for skills the agent writes, and MANAGED for skills added from the Skills Catalog.
 
   memory_store:
     label: Memory store
@@ -226,10 +237,13 @@ assetTypes:
           minimum: 0
           x-hint: The file size in bytes.
 
+  # Release testing was removed on 2026-12-02: test profiles can no longer be created,
+  # so the app keeps them read only. Sync, the asset tab and delete still work.
   test_profile:
     label: Test profile
     noun: { one: test profile, other: test profiles }
     content: single-file
+    editable: false
     identity: "{name}"
     metadataSchema:
       type: object

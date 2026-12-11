@@ -148,12 +148,12 @@ export default async function DraftEditorPage({ params, searchParams }: PageProp
       ),
     });
   }
-  if (rules.managed && !rules.content) {
+  if ((rules.managed || rules.statusOnly) && !rules.content) {
     callouts.push({
       key: "managed",
       node: (
         <Callout tone="info" title="Only the status can change">
-          {MANAGED_LOCK_REASON}
+          {rules.statusOnly ? rules.reason : MANAGED_LOCK_REASON}
         </Callout>
       ),
     });

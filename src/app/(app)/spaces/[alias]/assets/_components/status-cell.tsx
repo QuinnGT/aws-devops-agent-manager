@@ -12,7 +12,7 @@ import { setStatusInDraftAction } from "../actions";
 export function statusCellFor(opts: {
   alias: string;
   canDraft: boolean;
-  policy: Pick<Policy, "assetTypes" | "plans">;
+  policy: Pick<Policy, "assetTypes" | "plans" | "agentTypes">;
   nameOf: (assetType: string, assetId: string) => string | undefined;
   /** Status in the user's open drafts, by asset ID */
   draftStatus: ReadonlyMap<string, string>;

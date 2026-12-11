@@ -57,7 +57,7 @@ The form is generated from the asset type's `metadataSchema` in `policy/asset-ty
 | Schema shape | Control |
 |---|---|
 | `status` on a type with `supportsStatus` | `Switch` with its label, "Active" or "Inactive". Help: "Live is <status>. Switching a <type> off doesn't create a new version." when it differs from live |
-| Array of `#/$defs/agentType` | Checkbox group, two columns, labels from `policy/agent-types.yaml` in that file's order |
+| Array of `#/$defs/agentType` | Checkbox group, two columns, labels from `policy/agent-types.yaml` in that file's order. A type marked `retired: true` there (Release testing) is left out, unless the asset has it in live or in the draft: then it is shown with its "(retired)" label so it can be removed. `pickableAgentTypes()` in `src/server/drafts/view.ts` decides. |
 | `#/$defs/description` | `Textarea` with a live count "<n> of 1,024 characters" (max from `limits.descriptionMaxChars`) |
 | Other string | `Input` |
 | Array of strings (`enable_tools`, `tools`) | `Input`; help "Separate values with commas." |
@@ -78,8 +78,9 @@ The form is generated from the asset type's `metadataSchema` in `policy/asset-ty
 | Memory store | `README.md` | Name, description, agent types, status |
 | Memory, user store | The memory file | Name, description, status, store (picker) |
 | Memory, managed store | The memory file, like a user store | Name, description, status. When plans.yaml `managed` turns editing off: no Edit tab, status switch only |
+| Skill from the Skills Catalog (`skill_type` MANAGED) | No Edit tab: the files are shown read only | Status switch only. The asset's `statusOnly` rule in asset-types.yaml sets this |
 | Custom agent | `AGENT.md` | Name, tools, skills and memory stores (pickers by name) |
-| Artifact, attachment, feedback | Not editable (`editable: false` or no text content). "Edit as draft" is not shown | |
+| Artifact, attachment, feedback, test profile | Not editable (`editable: false` or no text content). "Edit as draft" is not shown | |
 
 The API writes a managed memory's content and description (tested on a test Agent Space), so plans.yaml `managed` allows both by default.
 
@@ -91,6 +92,7 @@ The API writes a managed memory's content and description (tested on a test Agen
 | Live moved past the draft's base | warning | "Live moved from v<a> to v<b> at <Time> (<source>)" | "The Changes tab now includes their change. A plan skips this draft until it is based on v<b>." | "Use v<b> as the base" (keeps your text; the diff then shows what your text replaces) |
 | The draft is in an open plan | info | "This draft is in plan <title>" | "Discard the plan to edit the draft again." | "Open plan" |
 | A managed memory, when plans.yaml turns editing off | info | "Only the status can change" | "Editing memories in managed stores is turned off in this app's plan rules. You can still switch them on or off." | none |
+| A skill from the Skills Catalog | info | "Only the status can change" | "This skill comes from the Skills Catalog, so only its Active switch can change." (the rule's `reason`) | none |
 | Someone else has an open draft of this asset | info | "<name> also has a draft of <asset>" | "Saved <Time>, based on v<N>. Plans apply one at a time, so the second plan to reach <asset> skips it and asks for a re-check." | "Open drafts" |
 
 ## Buttons by role and state
