@@ -27,7 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends tini
 # Pinned by digest. Each AL2023 image is locked to the release it was built from, so a plain `microdnf upgrade`
 # finds nothing to do; `--releasever=latest` moves it to the newest release and picks up the fixes published since.
 # The install after it then uses that release too. CI scans the result (the `container` job in .github/workflows/ci.yml).
-FROM public.ecr.aws/amazonlinux/amazonlinux:2023-minimal@sha256:75a2d4226d9b98c914d7eed878a03bef4f365ad548be5d28d464ccba504cec79 AS runtime
+FROM public.ecr.aws/amazonlinux/amazonlinux:2023-minimal@sha256:61651abb4788ccd16a5b9425e6f0827798b9750ec9d038b2e8c23181972edcfa AS runtime
 RUN microdnf -y --releasever=latest upgrade --refresh && microdnf -y install --setopt=install_weak_deps=0 nodejs24 git-core openssh-clients shadow-utils \
   && microdnf clean all \
   && groupadd -g 10001 app && useradd --create-home --uid 10001 --gid 10001 app \
